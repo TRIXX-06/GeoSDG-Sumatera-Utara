@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoSDG Sumatera Utara</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --navy: #12283f;
+  --blue: #176b87;
+  --teal: #198a78;
+  --gold: #e6a23c;
+  --bg: #f3f7f8;
+  --white: #ffffff;
+  --text: #243447;
+  --muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+header {
+  background: linear-gradient(120deg, var(--navy), var(--blue));
+  color: white;
+  padding: 45px 8%;
+}
+
+header h1 {
+  font-size: 38px;
+  margin: 10px 0;
+}
+
+header p {
+  max-width: 800px;
+  color: #dcebf0;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 20px 50px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.nav button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 9px;
+  background: #e3edf0;
+  color: var(--navy);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nav button.active,
+.nav button:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+}
+
+.card {
+  background: var(--white);
+  padding: 22px;
+  border-radius: 15px;
+  border: 1px solid #e4ebef;
+  box-shadow: 0 5px 20px #183b5010;
+}
+
+.span12 { grid-column: span 12; }
+.span8 { grid-column: span 8; }
+.span6 { grid-column: span 6; }
+.span4 { grid-column: span 4; }
+
+h2, h3 {
+  color: var(--navy);
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.tag {
+  display: inline-block;
+  background: #e5f4ef;
+  color: #18715e;
+  border-radius: 30px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 3px;
+}
+
+.lead {
+  color: var(--muted);
+}
+
+.notice {
+  background: #fff7e8;
+  border-left: 4px solid var(--gold);
+  padding: 14px;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.info {
+  background: #edf6f8;
+  border-left: 4px solid var(--blue);
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  padding: 15px 15px 15px 55px;
+  background: #f7fafb;
+  border: 1px solid #e4ebef;
+  border-radius: 12px;
+}
+
+.step::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  background: #d9eeea;
+  color: #146b60;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.step p {
+  margin-bottom: 0;
+}
+
+.metric {
+  background: #f4f8fa;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+.metric strong {
+  display: block;
+  color: var(--blue);
+  font-size: 22px;
+}
+
+#map, #medanMap, #tobaMap {
+  height: 400px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  z-index: 1;
+}
+
+.tools {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 15px 0;
+}
+
+.tools button, .upload {
+  background: var(--blue);
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tools button:hover, .upload:hover {
+  background: var(--navy);
+}
+
+input[type="range"] {
+  accent-color: var(--blue);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 11px;
+  border-bottom: 1px solid #e4ebef;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f1f6f8;
+  color: var(--navy);
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  background: var(--navy);
+  color: white;
+  margin-top: 30px;
+}
+
+@media(max-width: 750px) {
+  .span8, .span6, .span4 {
+    grid-column: span 12;
+  }
+
+  header h1 {
+    font-size: 29px;
+  }
+
+  #map, #medanMap, #tobaMap {
+    height: 330px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>GEOSPASIAL • SUSTAINABLE DEVELOPMENT GOALS</div>
+  <h1>GeoSDG Sumatera Utara</h1>
+  <p>
+    Sistem informasi geospasial untuk mendukung pembangunan
+    berkelanjutan melalui pemetaan jaringan air bersih Kota Medan
+    dan pemantauan deforestasi kawasan Danau Toba.
+  </p>
+</header>
+
+<main class="wrap">
+
+<nav class="nav">
+  <button class="active" onclick="openTab('overview',this)">
+    Ringkasan
+  </button>
+  <button onclick="openTab('air',this)">
+    SDG 6 - Air Bersih
+  </button>
+  <button onclick="openTab('forest',this)">
+    SDG 15 - Hutan Toba
+  </button>
+  <button onclick="openTab('data',this)">
+    Data dan Metode
+  </button>
+</nav>
+
+<section id="overview" class="panel active">
+<div class="grid">
+
+<div class="card span8">
+  <h2>Dua Proyek Geospasial Sumatera Utara</h2>
+  <p class="lead">
+    Integrasi teknologi geospasial untuk mendukung tujuan
+    pembangunan berkelanjutan.
+  </p>
+
+  <span class="tag">SDG 6</span>
+  <span class="tag">SDG 15</span>
+
+  <h3>SDG 6 - Air Bersih</h3>
+  <p>
+    Pemetaan jaringan air bersih Kota Medan dilakukan untuk
+    mengintegrasikan data pipa lama yang menggunakan datum ID74
+    dengan data GPS terbaru yang menggunakan WGS84.
+  </p>
+
+  <h3>SDG 15 - Ekosistem Daratan</h3>
+  <p>
+    Pemantauan deforestasi kawasan Danau Toba dilakukan dengan
+    menganalisis perubahan tutupan hutan dari tahun 2000 sampai 2020.
+  </p>
+</div>
+
+<div class="card span4">
+  <h3>Tujuan Utama</h3>
+  <div class="metric">
+    <strong>SDG 6</strong>
+    Pengelolaan jaringan air bersih.
+  </div>
+  <div class="metric">
+    <strong>SDG 15</strong>
+    Perlindungan kawasan hutan.
+  </div>
+  <div class="metric">
+    <strong>GIS</strong>
+    Analisis dan visualisasi spasial.
+  </div>
+</div>
+
+<div class="card span12">
+  <h3>Peta Lokasi Penelitian</h3>
+  <p class="lead">
+    Lokasi umum proyek pemetaan di Sumatera Utara.
+  </p>
+  <div id="map"></div>
+</div>
+
+<div class="card span6">
+  <h3>Alur SDG 6</h3>
+  <p>
+    Pengumpulan data pipa → transformasi datum → validasi koordinat
+    → integrasi database → analisis jaringan air.
+  </p>
+</div>
+
+<div class="card span6">
+  <h3>Alur SDG 15</h3>
+  <p>
+    Pengumpulan citra satelit → klasifikasi tutupan lahan
+    → deteksi perubahan → verifikasi → pemantauan.
+  </p>
+</div>
+
+</div>
+</section>
+
+<section id="air" class="panel">
+<div class="card">
+
+  <span class="tag">SDG 6 - Level Menengah</span>
+  <h2>Pemetaan Jaringan Air Bersih Kota Medan</h2>
+
+  <p class="lead">
+    Studi kasus PDAM Tirtanadi Medan.
+  </p>
+
+  <div class="notice">
+    <b>Permasalahan:</b>
+    Data posisi pipa lama menggunakan datum ID74,
+    sedangkan data terbaru menggunakan GPS/WGS84.
+    Perbedaan datum dapat menyebabkan ketidaksesuaian posisi
+    apabila data langsung digabungkan.
+  </div>
+
+  <h3>Strategi Integrasi Data</h3>
+
+  <div class="steps">
+
+    <div class="step">
+      <b>Pengumpulan Data</b>
+      <p>
+        Mengumpulkan data jaringan pipa lama, titik koordinat GPS,
+        data pelanggan, reservoir, pompa, dan fasilitas air lainnya.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Identifikasi Sistem Koordinat</b>
+      <p>
+        Memeriksa datum, proyeksi, satuan, dan metadata setiap data.
+        Data ID74 dan WGS84 harus dikenali sebelum proses integrasi.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Transformasi Datum</b>
+      <p>
+        Mengubah koordinat ID74 ke sistem koordinat WGS84 menggunakan
+        transformasi geodetik yang sesuai wilayah.
+        Tidak cukup hanya mengganti nama CRS.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Georeferensi dan Digitasi</b>
+      <p>
+        Melakukan georeferensi peta lama menggunakan titik kontrol,
+        kemudian mendigitasi jaringan pipa ke dalam format digital.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Validasi Data</b>
+      <p>
+        Memeriksa posisi pipa, elevasi, sambungan, duplikasi,
+        dan kesalahan geometri menggunakan data survei.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Integrasi Database</b>
+      <p>
+        Menyimpan seluruh data dalam basis data spasial
+        seperti PostgreSQL/PostGIS atau GeoPackage.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Analisis dan Pemeliharaan</b>
+      <p>
+        Menganalisis cakupan layanan, lokasi kebocoran,
+        kondisi pipa, dan kebutuhan perluasan jaringan.
+      </p>
+    </div>
+
+  </div>
+
+  <h3>Struktur Data Jaringan Pipa</h3>
+
+  <table>
+    <tr>
+      <th>Data</th>
+      <th>Atribut</th>
+    </tr>
+    <tr>
+      <td>Pipa</td>
+      <td>ID pipa, diameter, material, panjang, tahun pemasangan.</td>
+    </tr>
+    <tr>
+      <td>Node</td>
+      <td>ID node, koordinat, elevasi, jenis sambungan.</td>
+    </tr>
+    <tr>
+      <td>Survei GPS</td>
+      <td>Koordinat, CRS, metode survei, ketelitian, tanggal.</td>
+    </tr>
+  </table>
+
+  <h3 style="margin-top:25px">Visualisasi Peta Jaringan Air</h3>
+
+  <p class="lead">
+    Garis biru merupakan contoh skematis, bukan jalur pipa asli.
+    Kamu dapat mengunggah data GeoJSON sendiri.
+  </p>
+
+  <div class="tools">
+    <label>
+      <input type="checkbox" id="pipeToggle" checked>
+      Tampilkan garis contoh
+    </label>
+
+    <label class="upload">
+      Upload GeoJSON Pipa
+      <input type="file" id="pipeFile" accept=".geojson,.json"
+      hidden>
+    </label>
+
+    <button onclick="clearLayer('pipe')">
+      Hapus Layer
+    </button>
+  </div>
+
+  <div id="medanMap"></div>
+
+</div>
+</section>
+
+<section id="forest" class="panel">
+<div class="card">
+
+  <span class="tag">SDG 15 - Level Sulit</span>
+  <h2>Pemantauan Deforestasi Kawasan Danau Toba</h2>
+
+  <p class="lead">
+    Analisis perubahan tutupan hutan multi-temporal tahun 2000–2020.
+  </p>
+
+  <div class="notice">
+    <b>Permasalahan:</b>
+    Data kawasan Toba mencakup zona UTM 47N dan 48N.
+    Seluruh data harus diselaraskan ke sistem koordinat analisis
+    yang konsisten sebelum dibandingkan.
+  </div>
+
+  <h3>Strategi Pemantauan Deforestasi</h3>
+
+  <div class="steps">
+
+    <div class="step">
+      <b>Penentuan Area Penelitian</b>
+      <p>
+        Menentukan batas kawasan Danau Toba, kawasan hutan,
+        dan wilayah yang akan dianalisis.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Pengumpulan Citra Satelit</b>
+      <p>
+        Menggunakan citra Landsat untuk periode 2000–2020.
+        Sentinel-2 dapat digunakan untuk pemantauan lebih rinci
+        pada periode ketersediaannya.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Pra-pemrosesan Citra</b>
+      <p>
+        Melakukan pemilihan citra, penghilangan awan,
+        koreksi geometrik, dan penyesuaian resolusi.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Penyesuaian Datum dan Proyeksi</b>
+      <p>
+        Memeriksa datum dan zona UTM setiap dataset.
+        Data zona 47N dan 48N harus ditransformasikan
+        ke CRS kerja yang sesuai.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Klasifikasi Tutupan Lahan</b>
+      <p>
+        Mengelompokkan wilayah menjadi hutan, non-hutan,
+        perkebunan, lahan terbuka, permukiman, dan badan air.
+        Metode Random Forest dapat digunakan.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Deteksi Perubahan Hutan</b>
+      <p>
+        Membandingkan peta tutupan lahan antarperiode
+        untuk mengidentifikasi kehilangan dan perubahan kawasan hutan.
+      </p>
+    </div>
+
+    <div class="step">
+      <b>Verifikasi dan Pelaporan</b>
+      <p>
+        Memeriksa hasil perubahan menggunakan citra resolusi tinggi
+        atau survei lapangan, kemudian menyusun laporan pemantauan.
+      </p>
+    </div>
+
+  </div>
+
+  <h3>Simulasi Periode Pemantauan</h3>
+
+  <p>Pilih tahun untuk melihat tahapan analisis.</p>
+
+  <div class="tools">
+    <input type="range" id="year" min="2000" max="2020"
+    step="5" value="2000">
+    <b id="yearText">2000</b>
+  </div>
+
+  <div class="info" id="yearNote">
+    Periode awal: membangun peta dasar tutupan lahan.
+  </div>
+
+  <h3 style="margin-top:25px">Peta Kawasan Danau Toba</h3>
+
+  <p class="lead">
+    Kamu dapat menambahkan data batas kawasan atau hotspot
+    dalam format GeoJSON.
+  </p>
+
+  <div class="tools">
+    <label class="upload">
+      Upload GeoJSON Kawasan
+      <input type="file" id="forestFile"
+      accept=".geojson,.json" hidden>
+    </label>
+
+    <button onclick="clearLayer('forest')">
+      Hapus Layer
+    </button>
+  </div>
+
+  <div id="tobaMap"></div>
+
+</div>
+</section>
+
+<section id="data" class="panel">
+<div class="grid">
+
+<div class="card span6">
+  <h2>Standar Sistem Koordinat</h2>
+  <p>
+    ID74 merupakan Indonesian Datum 1974. Data lama harus
+    diperiksa berdasarkan metadata sebelum ditransformasikan
+    ke WGS84.
+  </p>
+  <p>
+    Contoh kode CRS geografis ID74 adalah EPSG:4238.
+    Proyeksi ID74 UTM 47N dan 48N masing-masing menggunakan
+    EPSG:23847 dan EPSG:23848.
+  </p>
+  <p>
+    GPS umumnya menggunakan WGS84. Transformasi harus
+    menggunakan operasi yang sesuai wilayah dan ketelitian.
+  </p>
+</div>
+
+<div class="card span6">
+  <h2>Format Data</h2>
+  <ul>
+    <li>GeoJSON untuk pertukaran data vektor.</li>
+    <li>GeoPackage untuk penyimpanan data spasial.</li>
+    <li>GeoTIFF untuk citra raster.</li>
+    <li>PostgreSQL/PostGIS untuk database spasial.</li>
+    <li>CSV untuk tabel atribut.</li>
+  </ul>
+</div>
+
+<div class="card span12">
+  <h2>Sumber Data yang Disarankan</h2>
+
+  <table>
+    <tr>
+      <th>Kebutuhan</th>
+      <th>Sumber</th>
+    </tr>
+    <tr>
+      <td>Jaringan air</td>
+      <td>PDAM Tirtanadi dan survei GPS.</td>
+    </tr>
+    <tr>
+      <td>Data hutan</td>
+      <td>Landsat Collection 2 dari USGS.</td>
+    </tr>
+    <tr>
+      <td>Pemantauan rinci</td>
+      <td>Sentinel-2 dari Copernicus.</td>
+    </tr>
+    <tr>
+      <td>Transformasi CRS</td>
+      <td>EPSG Geodetic Parameter Dataset dan QGIS.</td>
+    </tr>
+  </table>
+</div>
+
+<div class="card span12">
+  <h2>Kesimpulan</h2>
+  <p>
+    Proyek SDG 6 membutuhkan integrasi data jaringan pipa
+    melalui transformasi datum, validasi koordinat, dan
+    pengelolaan basis data spasial agar pemetaan jaringan air
+    bersih Kota Medan lebih akurat.
+  </p>
+  <p>
+    Proyek SDG 15 membutuhkan pemantauan tutupan hutan
+    multi-temporal melalui citra satelit, penyesuaian sistem
+    koordinat, klasifikasi tutupan lahan, dan verifikasi
+    perubahan untuk mendukung perlindungan kawasan Danau Toba.
+  </p>
+</div>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+  Sistem Informasi Geografis
+  <br>
+  Sultan Tri Ananda 241712003
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+function openTab(id, button) {
+  document.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+  button.classList.add("active");
+
+  setTimeout(() => {
+    Object.values(maps).forEach(map => map.invalidateSize());
+  }, 100);
+}
+
+const maps = {};
+
+function createMap(id, center, zoom) {
+  const map = L.map(id).setView(center, zoom);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }
+  ).addTo(map);
+
+  maps[id] = map;
+  return map;
+}
+
+const overviewMap = createMap("map", [2.35, 99.1], 8);
+
+L.marker([3.5952, 98.6722])
+  .addTo(overviewMap)
+  .bindPopup("<b>Kota Medan</b><br>Proyek SDG 6");
+
+L.marker([2.68, 98.88])
+  .addTo(overviewMap)
+  .bindPopup("<b>Danau Toba</b><br>Proyek SDG 15");
+
+const medanMap = createMap(
+  "medanMap",
+  [3.5952, 98.6722],
+  12
+);
+
+L.marker([3.5952, 98.6722])
+  .addTo(medanMap)
+  .bindPopup("Lokasi umum Kota Medan");
+
+const pipeExample = L.layerGroup([
+  L.polyline(
+    [
+      [3.61, 98.66],
+      [3.605, 98.67],
+      [3.598, 98.675],
+      [3.59, 98.68],
+      [3.58, 98.685]
+    ],
+    {
+      color: "#176bba",
+      weight: 5,
+      dashArray: "7 7"
+    }
+  ).bindPopup("Garis pipa ilustrasi, bukan jalur aktual"),
+
+  L.circleMarker([3.605, 98.67], {
+    radius: 6,
+    color: "#e6a23c"
+  }).bindPopup("Node contoh"),
+
+  L.circleMarker([3.59, 98.68], {
+    radius: 6,
+    color: "#e6a23c"
+  }).bindPopup("Node contoh")
+]).addTo(medanMap);
+
+document.getElementById("pipeToggle")
+.addEventListener("change", function() {
+  if (this.checked) {
+    pipeExample.addTo(medanMap);
+  } else {
+    medanMap.removeLayer(pipeExample);
+  }
+});
+
+const tobaMap = createMap(
+  "tobaMap",
+  [2.68, 98.88],
+  9
+);
+
+L.marker([2.68, 98.88])
+  .addTo(tobaMap)
+  .bindPopup("Kawasan Danau Toba");
+
+const uploadedLayers = {
+  pipe: null,
+  forest: null
+};
+
+function uploadGeoJSON(inputId, map, key) {
+  document.getElementById(inputId)
+  .addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      try {
+        const geojson = JSON.parse(e.target.result);
+
+        if (uploadedLayers[key]) {
+          map.removeLayer(uploadedLayers[key]);
+        }
+
+        uploadedLayers[key] = L.geoJSON(geojson, {
+          style: {
+            color: "#e06b35",
+            weight: 3,
+            fillOpacity: 0.2
+          },
+
+          pointToLayer: function(feature, latlng) {
+            return L.circleMarker(latlng, {
+              radius: 6,
+              color: "#e06b35"
+            });
+          }
+        }).addTo(map);
+
+        if (uploadedLayers[key].getBounds().isValid()) {
+          map.fitBounds(
+            uploadedLayers[key].getBounds(),
+            { padding: [20, 20] }
+          );
+        }
+
+        alert("GeoJSON berhasil ditampilkan!");
+
+      } catch (error) {
+        alert("File GeoJSON tidak valid!");
+      }
+    };
+
+    reader.readAsText(file);
+  });
+}
+
+uploadGeoJSON("pipeFile", medanMap, "pipe");
+uploadGeoJSON("forestFile", tobaMap, "forest");
+
+// HAPUS LAYER
+function clearLayer(key) {
+  const map = key === "pipe" ? medanMap : tobaMap;
+
+  if (uploadedLayers[key]) {
+    map.removeLayer(uploadedLayers[key]);
+    uploadedLayers[key] = null;
+  }
+
+  alert("Layer unggahan berhasil dihapus.");
+}
+
+const yearSlider = document.getElementById("year");
+const yearText = document.getElementById("yearText");
+const yearNote = document.getElementById("yearNote");
+
+const yearDescriptions = {
+  2000: "Periode awal: membangun peta dasar tutupan lahan.",
+  2005: "Membandingkan tutupan hutan dengan periode sebelumnya.",
+  2010: "Mengidentifikasi perubahan kawasan hutan dan non-hutan.",
+  2015: "Memeriksa konsistensi citra dan hasil klasifikasi.",
+  2020: "Menyusun hasil perubahan hutan periode 2000–2020."
+};
+
+yearSlider.addEventListener("input", function() {
+  const year = this.value;
+
+  yearText.textContent = year;
+
+  yearNote.textContent =
+    yearDescriptions[year] ||
+    "Bandingkan tutupan lahan dengan periode sebelumnya.";
+});
+
+</script>
+
+</body>
+</html>
