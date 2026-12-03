@@ -1,0 +1,13 @@
+pipe_id,ruas_pipa,from_node,to_node,diam_mm,material,thn_pasang,panjang_m,delta_h_m,slope_mkm,datum_asal,status_crs,kebocoran_pct
+PP-101,Transmisi Primer Sunggal-Pinang Baris,ND-001,ND-002,800,Ductile Iron,1994,1515.3,3.6,2.38,ID74 (EPSG:4238),Terkalibrasi WGS84,1.8
+PP-102,Transmisi Primer Gatot Subroto,ND-002,ND-003,700,Steel,1995,1921.1,3.3,1.72,ID74 (EPSG:4238),Terkalibrasi WGS84,3.4
+PP-103,Distribusi Utama Sei Sikambing-Petisah,ND-003,ND-004,600,Ductile Iron,1995,1781.5,2.3,1.29,ID74 (EPSG:4238),Terkalibrasi WGS84,2.1
+PP-104,Distribusi Utama Petisah-Merdeka,ND-004,ND-005,500,PVC-O,2018,1757.2,2.4,1.37,WGS84 (EPSG:4326),Survei GPS RTK,1.2
+PP-105,Distribusi Pusat Merdeka-Menara Tirtanadi,ND-005,ND-006,500,Ductile Iron,1992,1066.5,-0.7,-0.66,ID74 (EPSG:4238),Terkalibrasi WGS84,4.7
+PP-106,Distribusi Selatan SM Raja-Teladan,ND-006,ND-007,400,HDPE,2015,1942.4,-1.4,-0.72,WGS84 (EPSG:4326),Survei GPS RTK,2.5
+PP-107,Distribusi Sekunder Teladan-Amplas,ND-007,ND-008,300,PVC,1996,2891.5,-3.2,-1.11,ID74 (EPSG:4238),Terkalibrasi WGS84,6.2
+PP-108,Distribusi Utara Merdeka-Pulo Brayan,ND-005,ND-009,450,Steel,1993,3333.2,4.4,1.32,ID74 (EPSG:4238),Terkalibrasi WGS84,5.5
+PP-109,Distribusi Utara Brayan-Medan Deli,ND-009,ND-010,350,HDPE,2021,4065.7,4.8,1.18,WGS84 (EPSG:4326),Survei GPS RTK,2.0
+PP-110,Transmisi Selatan Deli Tua-Johor,ND-012,ND-011,600,Ductile Iron,2020,3544.2,8.3,2.34,WGS84 (EPSG:4326),Survei GPS RTK,1.5
+PP-111,Interkoneksi Johor-Teladan,ND-011,ND-007,350,PVC,1997,3949.4,7.6,1.92,ID74 (EPSG:4238),Terkalibrasi WGS84,5.9
+PP-112,Ring Main Petisah-Johor,ND-004,ND-011,400,HDPE,2022,5899.5,-7.3,-1.24,WGS84 (EPSG:4326),Survei GPS RTK,1.9

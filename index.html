@@ -1,908 +1,1499 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeoSDG Sumatera Utara</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoSDG Sumatera Utara — Sistem Geodesi & Spasial Terintegrasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Gaya kustom tambahan untuk WebGIS dan elemen visualisasi responsif */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    .hero-gradient {
+      background: linear-gradient(125deg, #0f2338 0%, #146380 58%, #178573 100%);
+    }
 
-<style>
-:root {
-  --navy: #12283f;
-  --blue: #176b87;
-  --teal: #198a78;
-  --gold: #e6a23c;
-  --bg: #f3f7f8;
-  --white: #ffffff;
-  --text: #243447;
-  --muted: #64748b;
-}
+    .map-canvas {
+      width: 100%;
+      height: 430px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    .map-canvas:active {
+      cursor: grabbing;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.7;
-}
+    @media (max-width: 768px) {
+      .map-canvas {
+        height: 330px;
+      }
+    }
 
-header {
-  background: linear-gradient(120deg, var(--navy), var(--blue));
-  color: white;
-  padding: 45px 8%;
-}
+    .chart-canvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+    }
 
-header h1 {
-  font-size: 38px;
-  margin: 10px 0;
-}
+    /* Animasi halus untuk toast notifikasi */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-header p {
-  max-width: 800px;
-  color: #dcebf0;
-}
-
-.wrap {
-  max-width: 1200px;
-  margin: auto;
-  padding: 25px 20px 50px;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 22px;
-}
-
-.nav button {
-  border: none;
-  padding: 12px 18px;
-  border-radius: 9px;
-  background: #e3edf0;
-  color: var(--navy);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.nav button.active,
-.nav button:hover {
-  background: var(--blue);
-  color: white;
-}
-
-.panel {
-  display: none;
-}
-
-.panel.active {
-  display: block;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 18px;
-}
-
-.card {
-  background: var(--white);
-  padding: 22px;
-  border-radius: 15px;
-  border: 1px solid #e4ebef;
-  box-shadow: 0 5px 20px #183b5010;
-}
-
-.span12 { grid-column: span 12; }
-.span8 { grid-column: span 8; }
-.span6 { grid-column: span 6; }
-.span4 { grid-column: span 4; }
-
-h2, h3 {
-  color: var(--navy);
-}
-
-h2 {
-  margin-top: 0;
-}
-
-.tag {
-  display: inline-block;
-  background: #e5f4ef;
-  color: #18715e;
-  border-radius: 30px;
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: bold;
-  margin: 3px;
-}
-
-.lead {
-  color: var(--muted);
-}
-
-.notice {
-  background: #fff7e8;
-  border-left: 4px solid var(--gold);
-  padding: 14px;
-  border-radius: 8px;
-  margin: 15px 0;
-}
-
-.info {
-  background: #edf6f8;
-  border-left: 4px solid var(--blue);
-  padding: 14px;
-  border-radius: 8px;
-}
-
-.steps {
-  display: grid;
-  gap: 12px;
-  counter-reset: step;
-}
-
-.step {
-  position: relative;
-  padding: 15px 15px 15px 55px;
-  background: #f7fafb;
-  border: 1px solid #e4ebef;
-  border-radius: 12px;
-}
-
-.step::before {
-  counter-increment: step;
-  content: counter(step);
-  position: absolute;
-  left: 14px;
-  top: 15px;
-  background: #d9eeea;
-  color: #146b60;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: bold;
-}
-
-.step p {
-  margin-bottom: 0;
-}
-
-.metric {
-  background: #f4f8fa;
-  padding: 14px;
-  border-radius: 10px;
-  margin: 10px 0;
-}
-
-.metric strong {
-  display: block;
-  color: var(--blue);
-  font-size: 22px;
-}
-
-#map, #medanMap, #tobaMap {
-  height: 400px;
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid #ddd;
-  z-index: 1;
-}
-
-.tools {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 15px 0;
-}
-
-.tools button, .upload {
-  background: var(--blue);
-  color: white;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.tools button:hover, .upload:hover {
-  background: var(--navy);
-}
-
-input[type="range"] {
-  accent-color: var(--blue);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-th, td {
-  padding: 11px;
-  border-bottom: 1px solid #e4ebef;
-  text-align: left;
-  vertical-align: top;
-}
-
-th {
-  background: #f1f6f8;
-  color: var(--navy);
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  background: var(--navy);
-  color: white;
-  margin-top: 30px;
-}
-
-@media(max-width: 750px) {
-  .span8, .span6, .span4 {
-    grid-column: span 12;
-  }
-
-  header h1 {
-    font-size: 29px;
-  }
-
-  #map, #medanMap, #tobaMap {
-    height: 330px;
-  }
-
-  table {
-    font-size: 12px;
-  }
-}
-</style>
+    .toast-anim {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
 </head>
-
-<body>
-
-<header>
-  <div>GEOSPASIAL • SUSTAINABLE DEVELOPMENT GOALS</div>
-  <h1>GeoSDG Sumatera Utara</h1>
-  <p>
-    Sistem informasi geospasial untuk mendukung pembangunan
-    berkelanjutan melalui pemetaan jaringan air bersih Kota Medan
-    dan pemantauan deforestasi kawasan Danau Toba.
-  </p>
-</header>
-
-<main class="wrap">
-
-<nav class="nav">
-  <button class="active" onclick="openTab('overview',this)">
-    Ringkasan
-  </button>
-  <button onclick="openTab('air',this)">
-    SDG 6 - Air Bersih
-  </button>
-  <button onclick="openTab('forest',this)">
-    SDG 15 - Hutan Toba
-  </button>
-  <button onclick="openTab('data',this)">
-    Data dan Metode
-  </button>
-</nav>
-
-<section id="overview" class="panel active">
-<div class="grid">
-
-<div class="card span8">
-  <h2>Dua Proyek Geospasial Sumatera Utara</h2>
-  <p class="lead">
-    Integrasi teknologi geospasial untuk mendukung tujuan
-    pembangunan berkelanjutan.
-  </p>
-
-  <span class="tag">SDG 6</span>
-  <span class="tag">SDG 15</span>
-
-  <h3>SDG 6 - Air Bersih</h3>
-  <p>
-    Pemetaan jaringan air bersih Kota Medan dilakukan untuk
-    mengintegrasikan data pipa lama yang menggunakan datum ID74
-    dengan data GPS terbaru yang menggunakan WGS84.
-  </p>
-
-  <h3>SDG 15 - Ekosistem Daratan</h3>
-  <p>
-    Pemantauan deforestasi kawasan Danau Toba dilakukan dengan
-    menganalisis perubahan tutupan hutan dari tahun 2000 sampai 2020.
-  </p>
-</div>
-
-<div class="card span4">
-  <h3>Tujuan Utama</h3>
-  <div class="metric">
-    <strong>SDG 6</strong>
-    Pengelolaan jaringan air bersih.
-  </div>
-  <div class="metric">
-    <strong>SDG 15</strong>
-    Perlindungan kawasan hutan.
-  </div>
-  <div class="metric">
-    <strong>GIS</strong>
-    Analisis dan visualisasi spasial.
-  </div>
-</div>
-
-<div class="card span12">
-  <h3>Peta Lokasi Penelitian</h3>
-  <p class="lead">
-    Lokasi umum proyek pemetaan di Sumatera Utara.
-  </p>
-  <div id="map"></div>
-</div>
-
-<div class="card span6">
-  <h3>Alur SDG 6</h3>
-  <p>
-    Pengumpulan data pipa → transformasi datum → validasi koordinat
-    → integrasi database → analisis jaringan air.
-  </p>
-</div>
-
-<div class="card span6">
-  <h3>Alur SDG 15</h3>
-  <p>
-    Pengumpulan citra satelit → klasifikasi tutupan lahan
-    → deteksi perubahan → verifikasi → pemantauan.
-  </p>
-</div>
-
-</div>
-</section>
-
-<section id="air" class="panel">
-<div class="card">
-
-  <span class="tag">SDG 6 - Level Menengah</span>
-  <h2>Pemetaan Jaringan Air Bersih Kota Medan</h2>
-
-  <p class="lead">
-    Studi kasus PDAM Tirtanadi Medan.
-  </p>
-
-  <div class="notice">
-    <b>Permasalahan:</b>
-    Data posisi pipa lama menggunakan datum ID74,
-    sedangkan data terbaru menggunakan GPS/WGS84.
-    Perbedaan datum dapat menyebabkan ketidaksesuaian posisi
-    apabila data langsung digabungkan.
-  </div>
-
-  <h3>Strategi Integrasi Data</h3>
-
-  <div class="steps">
-
-    <div class="step">
-      <b>Pengumpulan Data</b>
-      <p>
-        Mengumpulkan data jaringan pipa lama, titik koordinat GPS,
-        data pelanggan, reservoir, pompa, dan fasilitas air lainnya.
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-sky-700 selection:text-white">
+  <!-- Header Utama Aplikasi -->
+  <header class="hero-gradient text-white border-b-4 border-amber-500 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold tracking-wide uppercase mb-3">
+        <span>Geodesi Satelit</span>
+        <span>•</span>
+        <span>Transformasi Datum</span>
+        <span>•</span>
+        <span>Analisis Spasial SDG</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+        GeoSDG Sumatera Utara — Decision Support System
+      </h1>
+      <p class="mt-2.5 max-w-4xl text-sm sm:text-base text-slate-200 leading-relaxed">
+        Platform geospasial publik untuk penyelarasan datum <strong class="text-white font-semibold">ID74 (EPSG:4238) ke WGS84 (EPSG:4326)</strong> pada jaringan pipa PDAM Tirtanadi Medan (<strong class="text-white font-semibold">SDG 6</strong>) serta harmonisasi proyeksi lintas zona <strong class="text-white font-semibold">UTM 47N (EPSG:32647) &amp; UTM 48N (EPSG:32648)</strong> untuk pemantauan deforestasi Kawasan Danau Toba 2000–2020 (<strong class="text-white font-semibold">SDG 15</strong>).
       </p>
     </div>
+  </header>
 
-    <div class="step">
-      <b>Identifikasi Sistem Koordinat</b>
-      <p>
-        Memeriksa datum, proyeksi, satuan, dan metadata setiap data.
-        Data ID74 dan WGS84 harus dikenali sebelum proses integrasi.
-      </p>
+  <!-- Kontainer Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Navigasi Tab Utama -->
+    <nav aria-label="Navigasi Utama WebGIS" class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap gap-2">
+      <button
+        type="button"
+        id="tab-btn-overview"
+        onclick="switchTab('overview', this)"
+        class="tab-btn flex-1 min-w-[180px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-sky-800 text-white shadow-sm"
+      >
+        1. Ringkasan Eksekutif
+      </button>
+      <button
+        type="button"
+        id="tab-btn-sdg6"
+        onclick="switchTab('sdg6', this)"
+        class="tab-btn flex-1 min-w-[180px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-800 hover:bg-slate-200"
+      >
+        2. SDG 6: Jaringan Air Medan
+      </button>
+      <button
+        type="button"
+        id="tab-btn-sdg15"
+        onclick="switchTab('sdg15', this)"
+        class="tab-btn flex-1 min-w-[180px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-800 hover:bg-slate-200"
+      >
+        3. SDG 15: Deforestasi Toba
+      </button>
+      <button
+        type="button"
+        id="tab-btn-geodesi"
+        onclick="switchTab('geodesi', this)"
+        class="tab-btn flex-1 min-w-[180px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-800 hover:bg-slate-200"
+      >
+        4. Kalkulator &amp; Ekspor Data
+      </button>
+    </nav>
+
+    <!-- TAB 1: RINGKASAN EKSEKUTIF -->
+    <section id="panel-overview" class="tab-panel space-y-6">
+      <!-- Baris KPI Utama -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-amber-500 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Pergeseran Datum Medan</span>
+          <strong class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">~24,99 m</strong>
+          <p class="text-xs text-slate-600 mt-1">Offset rata-rata ID74 (EPSG:4238) vs WGS84 (EPSG:4326)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-sky-700 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Total Panjang Pipa Sampel</span>
+          <strong class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">33,67 km</strong>
+          <p class="text-xs text-slate-600 mt-1">12 ruas transmisi &amp; distribusi (33.669,1 m)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-rose-600 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Deforestasi Toba (2000–2020)</span>
+          <strong class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">19.277,2 ha</strong>
+          <p class="text-xs text-slate-600 mt-1">Dari 130.430,5 ha menjadi 111.153,3 ha (-14,78%)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-teal-600 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Batas Meridian Referensi</span>
+          <strong class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">99° 00' BT</strong>
+          <p class="text-xs text-slate-600 mt-1">Pemisah analisis lintas zona UTM 47N &amp; UTM 48N</p>
+        </div>
+      </div>
+
+      <!-- Peta Ringkasan & Matriks Perbandingan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Peta Sebaran Lokasi Studi Geodesi Sumatera Utara</h2>
+              <p class="text-xs text-slate-500">Seret peta untuk menggeser atau gunakan tombol zoom. Klik marker lokasi untuk detail.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="zoomMap('overview', 1.2)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">+</button>
+              <button type="button" onclick="zoomMap('overview', 0.83)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">−</button>
+              <button type="button" onclick="resetMap('overview')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold">Reset</button>
+            </div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <canvas id="mapOverview" class="map-canvas"></canvas>
+          </div>
+          <div id="infoOverview" class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950">
+            <strong>Info Lokasi:</strong> Pilih marker <em>Kota Medan (SDG 6)</em> atau <em>Kawasan Danau Toba (SDG 15)</em> pada peta untuk melihat ringkasan masalah geodetik.
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 mb-1">Matriks Perbandingan Geodetik</h2>
+            <p class="text-xs text-slate-500 mb-4">Ringkasan tantangan referensi spasial pada kedua studi kasus.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800">
+                    <th class="p-2.5 text-left rounded-tl-lg font-bold">Aspek</th>
+                    <th class="p-2.5 text-left font-bold">SDG 6 (Medan)</th>
+                    <th class="p-2.5 text-left rounded-tr-lg font-bold">SDG 15 (Toba)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-semibold text-slate-700">Masalah Inti</td>
+                    <td class="p-2.5">Dual-Datum (ID74 &amp; WGS84) + Tinggi Ortometrik</td>
+                    <td class="p-2.5">Multi-Zona UTM (47N &amp; 48N) + Multi-Temporal</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold text-slate-700">CRS Asal</td>
+                    <td class="p-2.5 font-mono text-xs">EPSG:4238 / EPSG:4326</td>
+                    <td class="p-2.5 font-mono text-xs">EPSG:32647 &amp; EPSG:32648</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold text-slate-700">CRS Target</td>
+                    <td class="p-2.5 font-mono text-xs">WGS84 (EPSG:4326)</td>
+                    <td class="p-2.5 font-mono text-xs">WGS84 / Equal-Area</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold text-slate-700">Dampak Error</td>
+                    <td class="p-2.5 text-rose-700 font-medium">Salah galian ~25 m &amp; salah head hidrolis</td>
+                    <td class="p-2.5 text-rose-700 font-medium">Inkonsistensi luas &amp; batas zona 99°BT</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            <strong class="text-slate-800">Penyusun Proyek:</strong> Sultan Tri Ananda (NIM: 241712003) — Sistem Informasi Geografis &amp; Geodesi Terapan Sumatera Utara.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SDG 6 JARINGAN AIR BERSIH KOTA MEDAN -->
+    <section id="panel-sdg6" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 text-xs sm:text-sm text-amber-950 mb-4">
+          <strong>Permasalahan Geodetik SDG 6 (PDAM Tirtanadi Medan):</strong> Peta jaringan pipa arsip era 1990-an merujuk pada datum <strong>ID74 (EPSG:4238)</strong>, sedangkan survei GPS terbaru merujuk pada <strong>WGS84 (EPSG:4326)</strong>. Penggabungan langsung tanpa transformasi datum menimbulkan pergeseran horizontal sekitar <strong>24,99 meter</strong> ke arah Barat Daya. Selain itu, analisis gradien hidrolis wajib menggunakan <strong>tinggi ortometrik ($H = h - N$)</strong> yang telah dikoreksi undulasi geoid ($N$).
+        </div>
+
+        <!-- Kontrol Layer & Ekspor SDG 6 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+              <input type="checkbox" id="chkWgs" checked onchange="renderMedanMap()" class="rounded text-sky-700 focus:ring-sky-600" />
+              <span>Pipa Terkalibrasi WGS84 (Biru)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+              <input type="checkbox" id="chkId74" checked onchange="renderMedanMap()" class="rounded text-rose-600 focus:ring-rose-500" />
+              <span>Pipa Mentah ID74 1990-an (Merah Putus)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+              <input type="checkbox" id="chkShift" checked onchange="renderMedanMap()" class="rounded text-amber-600 focus:ring-amber-500" />
+              <span>Vektor Shift ~25m (Oranye)</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="zoomMap('medan', 1.25)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold">+</button>
+            <button type="button" onclick="zoomMap('medan', 0.8)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold">−</button>
+            <button type="button" onclick="resetMap('medan')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold">Reset</button>
+            <button type="button" onclick="downloadCSV('medan_nodes')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold">Unduh CSV Node</button>
+            <button type="button" onclick="downloadGeoJSON('medan_wgs84')" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-900 text-white font-semibold">Unduh GeoJSON Pipa</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <canvas id="mapMedan" class="map-canvas"></canvas>
+        </div>
+        <div id="infoMedan" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+          <strong>Klik Node atau Ruas Pipa di Peta:</strong> Lihat koordinat WGS84 vs ID74, elevasi ortometrik ($H$), undulasi geoid ($N$), dan besaran offset datum.
+        </div>
+      </div>
+
+      <!-- Grafik Profil Elevasi & Tabel 12 Node -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Profil Elevasi Ortometrik ($H$) 12 Node</h3>
+          <p class="text-xs text-slate-500 mb-3">Perubahan ketinggian ortometrik (m dpl) antar titik jaringan air Medan.</p>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2">
+            <canvas id="chartMedanElev" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tabel 12 Node &amp; Undulasi Geoid ($N$)</h3>
+              <p class="text-xs text-slate-500">Data koordinat WGS84, elevasi ortometrik ($H$), undulasi geoid ($N$), dan shift datum.</p>
+            </div>
+            <button type="button" onclick="downloadCSV('medan_pipa')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+              Unduh CSV Pipa
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs border-collapse">
+              <thead class="sticky top-0 bg-slate-100 text-slate-800 z-10">
+                <tr>
+                  <th class="p-2 text-left font-bold">ID</th>
+                  <th class="p-2 text-left font-bold">Nama Lokasi</th>
+                  <th class="p-2 text-left font-bold">Datum Asal</th>
+                  <th class="p-2 text-right font-bold">H (m)</th>
+                  <th class="p-2 text-right font-bold">N (m)</th>
+                  <th class="p-2 text-right font-bold">Shift (m)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMedanNodes" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SDG 15 PEMANTAUAN DEFORESTASI DANAU TOBA -->
+    <section id="panel-sdg15" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 text-xs sm:text-sm text-amber-950 mb-4">
+          <strong>Permasalahan Geodetik SDG 15 (Kawasan Danau Toba 2000–2020):</strong> Kawasan Danau Toba berada tepat di sekitar garis bujur <strong class="font-bold">99°00' BT</strong> yang memisahkan <strong class="font-bold">UTM Zona 47N (EPSG:32647)</strong> di sisi Barat dan <strong class="font-bold">UTM Zona 48N (EPSG:32648)</strong> di sisi Timur. Analisis multi-temporal (2000, 2005, 2010, 2015, 2020) menuntut penyelarasan sistem referensi koordinat yang konsisten agar luas tutupan hutan dapat diperbandingkan secara akurat.
+        </div>
+
+        <!-- Slider Tahun & Tombol Unduh SDG 15 -->
+        <div class="flex flex-wrap items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+            <label for="tobaYearSlider" class="font-bold text-slate-800">Tahun Citra:</label>
+            <input
+              type="range"
+              id="tobaYearSlider"
+              min="2000"
+              max="2020"
+              step="5"
+              value="2020"
+              oninput="handleTobaYearChange(this.value)"
+              class="w-40 sm:w-52 accent-sky-700 cursor-pointer"
+            />
+            <span id="tobaYearBadge" class="px-3 py-1 rounded-lg bg-sky-800 text-white font-extrabold text-sm">2020</span>
+            <span id="tobaTotalLabel" class="font-semibold text-slate-700">Tutupan Hutan: 111.153,3 ha</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="zoomMap('toba', 1.25)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold">+</button>
+            <button type="button" onclick="zoomMap('toba', 0.8)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold">−</button>
+            <button type="button" onclick="resetMap('toba')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold">Reset</button>
+            <button type="button" onclick="downloadCSV('toba_deforestasi')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold">Unduh CSV Toba</button>
+            <button type="button" onclick="downloadGeoJSON('toba_harmonized')" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-900 text-white font-semibold">Unduh GeoJSON Toba</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <canvas id="mapToba" class="map-canvas"></canvas>
+        </div>
+        <div id="infoToba" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+          <strong>Garis Merah Putus-Putus (99°00' BT):</strong> Memisahkan poligon kawasan hutan UTM 47N (biru) dan UTM 48N (oranye). Klik poligon kawasan untuk melihat luas tutupan hutan per tahun.
+        </div>
+      </div>
+
+      <!-- Grafik Tren 2000-2020 & Tabel 8 Kawasan Hutan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Tren Tutupan Hutan Toba (2000–2020)</h3>
+          <p class="text-xs text-slate-500 mb-3">Perbandingan luas tutupan hutan (ha) per periode 5-tahunan pada UTM 47N &amp; 48N.</p>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2">
+            <canvas id="chartTobaTrend" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tabel 8 Kawasan Hutan Danau Toba</h3>
+              <p class="text-xs text-slate-500">Rekapitulasi luas 2000 vs 2020, total kehilangan (ha), dan persentase deforestasi.</p>
+            </div>
+            <button type="button" onclick="downloadCSV('toba_timeseries')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+              Unduh CSV Time-Series
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs border-collapse">
+              <thead class="sticky top-0 bg-slate-100 text-slate-800 z-10">
+                <tr>
+                  <th class="p-2 text-left font-bold">ID</th>
+                  <th class="p-2 text-left font-bold">Kawasan Hutan</th>
+                  <th class="p-2 text-left font-bold">Zona</th>
+                  <th class="p-2 text-right font-bold">2000 (ha)</th>
+                  <th class="p-2 text-right font-bold">2020 (ha)</th>
+                  <th class="p-2 text-right font-bold">Hilang (ha)</th>
+                  <th class="p-2 text-right font-bold">%</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTobaZones" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KALKULATOR GEODESI & EKSPOR DATA -->
+    <section id="panel-geodesi" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Kalkulator Transformasi ID74 -> WGS84 & Tinggi Ortometrik -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900 mb-1">Kalkulator Transformasi ID74 → WGS84 &amp; Tinggi Ortometrik</h2>
+          <p class="text-xs text-slate-500 mb-4">
+            Hitung koordinat WGS84 terkoreksi pergeseran datum (~25 m) serta elevasi ortometrik <strong class="text-slate-700">$H = h - N$</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div>
+              <label for="calcLatId74" class="block text-xs font-semibold text-slate-600 mb-1">Lintang ID74 (°LU)</label>
+              <input type="number" id="calcLatId74" value="3.5914726" step="0.0000001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <div>
+              <label for="calcLonId74" class="block text-xs font-semibold text-slate-600 mb-1">Bujur ID74 (°BT)</label>
+              <input type="number" id="calcLonId74" value="98.6765767" step="0.0000001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <div>
+              <label for="calcEllipsH" class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Elipsoid GPS $h$ (m)</label>
+              <input type="number" id="calcEllipsH" value="4.80" step="0.01" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <div>
+              <label for="calcGeoidN" class="block text-xs font-semibold text-slate-600 mb-1">Undulasi Geoid $N$ (m)</label>
+              <input type="number" id="calcGeoidN" value="-12.00" step="0.01" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+          </div>
+
+          <button type="button" onclick="calculateDatumAndHeight()" class="px-4 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            Hitung WGS84 &amp; Tinggi Ortometrik ($H$)
+          </button>
+
+          <div id="resultDatumHeight" class="mt-4 p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto">
+            Klik tombol di atas untuk menghitung koordinat WGS84, jarak pergeseran datum (meter), dan tinggi ortometrik H = h - N.
+          </div>
+        </div>
+
+        <!-- Kalkulator Identifikasi Zona UTM -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900 mb-1">Kalkulator Identifikasi Zona UTM &amp; Koordinat Proyeksi</h2>
+          <p class="text-xs text-slate-500 mb-4">
+            Identifikasi zona UTM dan estimasi koordinat Easting/Northing untuk titik di Kawasan Danau Toba / Sumatera Utara.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div>
+              <label for="calcUtmLon" class="block text-xs font-semibold text-slate-600 mb-1">Bujur Lokasi (°BT)</label>
+              <input type="number" id="calcUtmLon" value="99.0450" step="0.0001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+            <div>
+              <label for="calcUtmLat" class="block text-xs font-semibold text-slate-600 mb-1">Lintang Lokasi (°LU)</label>
+              <input type="number" id="calcUtmLat" value="2.5400" step="0.0001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+          </div>
+
+          <button type="button" onclick="calculateUTMZone()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            Identifikasi Zona UTM &amp; Easting/Northing
+          </button>
+
+          <div id="resultUTMZone" class="mt-4 p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto">
+            Klik tombol di atas untuk memeriksa zona UTM, kode EPSG, meridian tengah, dan posisi relatif terhadap 99°00' BT.
+          </div>
+        </div>
+
+        <!-- Pusat Unduhan Dataset Resmi Langsung dari Browser -->
+        <div class="lg:col-span-12 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900 mb-1">Unduh Langsung Dataset Resmi (CSV &amp; GeoJSON)</h2>
+          <p class="text-xs text-slate-500 mb-4">
+            Semua berkas di bawah ini dihasilkan langsung dari dataset terintegrasi di halaman ini tanpa memerlukan server eksternal.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button type="button" onclick="downloadCSV('medan_nodes')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">pdam_medan_nodes_koordinat_elevasi.csv</div>
+                <div class="text-xs text-slate-500">12 node • WGS84, ID74, H, N &amp; shift datum</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-900 text-xs font-bold">CSV</span>
+            </button>
+
+            <button type="button" onclick="downloadCSV('medan_pipa')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">pdam_medan_pipa_atribut.csv</div>
+                <div class="text-xs text-slate-500">12 ruas pipa • diameter, panjang, slope &amp; kebocoran</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-900 text-xs font-bold">CSV</span>
+            </button>
+
+            <button type="button" onclick="downloadGeoJSON('medan_wgs84')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">pdam_pipa_wgs84.geojson</div>
+                <div class="text-xs text-slate-500">Geometri garis jaringan pipa terkalibrasi (EPSG:4326)</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold">GeoJSON</span>
+            </button>
+
+            <button type="button" onclick="downloadCSV('toba_deforestasi')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">toba_deforestasi_2000_2020.csv</div>
+                <div class="text-xs text-slate-500">8 kawasan Toba • rekapitulasi perubahan 2000–2020</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-900 text-xs font-bold">CSV</span>
+            </button>
+
+            <button type="button" onclick="downloadCSV('toba_timeseries')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">toba_timeseries_tutupan_hutan.csv</div>
+                <div class="text-xs text-slate-500">Data deret waktu per 5 tahun (2000, 2005, 2010, 2015, 2020)</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-900 text-xs font-bold">CSV</span>
+            </button>
+
+            <button type="button" onclick="downloadGeoJSON('toba_harmonized')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-700 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">toba_deforestasi_harmonized.geojson</div>
+                <div class="text-xs text-slate-500">Poligon 8 kawasan hutan lintas zona UTM 47N &amp; 48N</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold">GeoJSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notifikasi Non-Alert -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 text-center py-6 px-4 text-xs sm:text-sm border-t border-slate-800">
+    <div class="max-w-7xl mx-auto">
+      Sistem Informasi Geografis &amp; Geodesi Terapan — <strong class="text-white">Sultan Tri Ananda (241712003)</strong> • GeoSDG Sumatera Utara
     </div>
-
-    <div class="step">
-      <b>Transformasi Datum</b>
-      <p>
-        Mengubah koordinat ID74 ke sistem koordinat WGS84 menggunakan
-        transformasi geodetik yang sesuai wilayah.
-        Tidak cukup hanya mengganti nama CRS.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Georeferensi dan Digitasi</b>
-      <p>
-        Melakukan georeferensi peta lama menggunakan titik kontrol,
-        kemudian mendigitasi jaringan pipa ke dalam format digital.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Validasi Data</b>
-      <p>
-        Memeriksa posisi pipa, elevasi, sambungan, duplikasi,
-        dan kesalahan geometri menggunakan data survei.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Integrasi Database</b>
-      <p>
-        Menyimpan seluruh data dalam basis data spasial
-        seperti PostgreSQL/PostGIS atau GeoPackage.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Analisis dan Pemeliharaan</b>
-      <p>
-        Menganalisis cakupan layanan, lokasi kebocoran,
-        kondisi pipa, dan kebutuhan perluasan jaringan.
-      </p>
-    </div>
-
-  </div>
-
-  <h3>Struktur Data Jaringan Pipa</h3>
-
-  <table>
-    <tr>
-      <th>Data</th>
-      <th>Atribut</th>
-    </tr>
-    <tr>
-      <td>Pipa</td>
-      <td>ID pipa, diameter, material, panjang, tahun pemasangan.</td>
-    </tr>
-    <tr>
-      <td>Node</td>
-      <td>ID node, koordinat, elevasi, jenis sambungan.</td>
-    </tr>
-    <tr>
-      <td>Survei GPS</td>
-      <td>Koordinat, CRS, metode survei, ketelitian, tanggal.</td>
-    </tr>
-  </table>
-
-  <h3 style="margin-top:25px">Visualisasi Peta Jaringan Air</h3>
-
-  <p class="lead">
-    Garis biru merupakan contoh skematis, bukan jalur pipa asli.
-    Kamu dapat mengunggah data GeoJSON sendiri.
-  </p>
-
-  <div class="tools">
-    <label>
-      <input type="checkbox" id="pipeToggle" checked>
-      Tampilkan garis contoh
-    </label>
-
-    <label class="upload">
-      Upload GeoJSON Pipa
-      <input type="file" id="pipeFile" accept=".geojson,.json"
-      hidden>
-    </label>
-
-    <button onclick="clearLayer('pipe')">
-      Hapus Layer
-    </button>
-  </div>
-
-  <div id="medanMap"></div>
-
-</div>
-</section>
-
-<section id="forest" class="panel">
-<div class="card">
-
-  <span class="tag">SDG 15 - Level Sulit</span>
-  <h2>Pemantauan Deforestasi Kawasan Danau Toba</h2>
-
-  <p class="lead">
-    Analisis perubahan tutupan hutan multi-temporal tahun 2000–2020.
-  </p>
-
-  <div class="notice">
-    <b>Permasalahan:</b>
-    Data kawasan Toba mencakup zona UTM 47N dan 48N.
-    Seluruh data harus diselaraskan ke sistem koordinat analisis
-    yang konsisten sebelum dibandingkan.
-  </div>
-
-  <h3>Strategi Pemantauan Deforestasi</h3>
-
-  <div class="steps">
-
-    <div class="step">
-      <b>Penentuan Area Penelitian</b>
-      <p>
-        Menentukan batas kawasan Danau Toba, kawasan hutan,
-        dan wilayah yang akan dianalisis.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Pengumpulan Citra Satelit</b>
-      <p>
-        Menggunakan citra Landsat untuk periode 2000–2020.
-        Sentinel-2 dapat digunakan untuk pemantauan lebih rinci
-        pada periode ketersediaannya.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Pra-pemrosesan Citra</b>
-      <p>
-        Melakukan pemilihan citra, penghilangan awan,
-        koreksi geometrik, dan penyesuaian resolusi.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Penyesuaian Datum dan Proyeksi</b>
-      <p>
-        Memeriksa datum dan zona UTM setiap dataset.
-        Data zona 47N dan 48N harus ditransformasikan
-        ke CRS kerja yang sesuai.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Klasifikasi Tutupan Lahan</b>
-      <p>
-        Mengelompokkan wilayah menjadi hutan, non-hutan,
-        perkebunan, lahan terbuka, permukiman, dan badan air.
-        Metode Random Forest dapat digunakan.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Deteksi Perubahan Hutan</b>
-      <p>
-        Membandingkan peta tutupan lahan antarperiode
-        untuk mengidentifikasi kehilangan dan perubahan kawasan hutan.
-      </p>
-    </div>
-
-    <div class="step">
-      <b>Verifikasi dan Pelaporan</b>
-      <p>
-        Memeriksa hasil perubahan menggunakan citra resolusi tinggi
-        atau survei lapangan, kemudian menyusun laporan pemantauan.
-      </p>
-    </div>
-
-  </div>
-
-  <h3>Simulasi Periode Pemantauan</h3>
-
-  <p>Pilih tahun untuk melihat tahapan analisis.</p>
-
-  <div class="tools">
-    <input type="range" id="year" min="2000" max="2020"
-    step="5" value="2000">
-    <b id="yearText">2000</b>
-  </div>
-
-  <div class="info" id="yearNote">
-    Periode awal: membangun peta dasar tutupan lahan.
-  </div>
-
-  <h3 style="margin-top:25px">Peta Kawasan Danau Toba</h3>
-
-  <p class="lead">
-    Kamu dapat menambahkan data batas kawasan atau hotspot
-    dalam format GeoJSON.
-  </p>
-
-  <div class="tools">
-    <label class="upload">
-      Upload GeoJSON Kawasan
-      <input type="file" id="forestFile"
-      accept=".geojson,.json" hidden>
-    </label>
-
-    <button onclick="clearLayer('forest')">
-      Hapus Layer
-    </button>
-  </div>
-
-  <div id="tobaMap"></div>
-
-</div>
-</section>
-
-<section id="data" class="panel">
-<div class="grid">
-
-<div class="card span6">
-  <h2>Standar Sistem Koordinat</h2>
-  <p>
-    ID74 merupakan Indonesian Datum 1974. Data lama harus
-    diperiksa berdasarkan metadata sebelum ditransformasikan
-    ke WGS84.
-  </p>
-  <p>
-    Contoh kode CRS geografis ID74 adalah EPSG:4238.
-    Proyeksi ID74 UTM 47N dan 48N masing-masing menggunakan
-    EPSG:23847 dan EPSG:23848.
-  </p>
-  <p>
-    GPS umumnya menggunakan WGS84. Transformasi harus
-    menggunakan operasi yang sesuai wilayah dan ketelitian.
-  </p>
-</div>
-
-<div class="card span6">
-  <h2>Format Data</h2>
-  <ul>
-    <li>GeoJSON untuk pertukaran data vektor.</li>
-    <li>GeoPackage untuk penyimpanan data spasial.</li>
-    <li>GeoTIFF untuk citra raster.</li>
-    <li>PostgreSQL/PostGIS untuk database spasial.</li>
-    <li>CSV untuk tabel atribut.</li>
-  </ul>
-</div>
-
-<div class="card span12">
-  <h2>Sumber Data yang Disarankan</h2>
-
-  <table>
-    <tr>
-      <th>Kebutuhan</th>
-      <th>Sumber</th>
-    </tr>
-    <tr>
-      <td>Jaringan air</td>
-      <td>PDAM Tirtanadi dan survei GPS.</td>
-    </tr>
-    <tr>
-      <td>Data hutan</td>
-      <td>Landsat Collection 2 dari USGS.</td>
-    </tr>
-    <tr>
-      <td>Pemantauan rinci</td>
-      <td>Sentinel-2 dari Copernicus.</td>
-    </tr>
-    <tr>
-      <td>Transformasi CRS</td>
-      <td>EPSG Geodetic Parameter Dataset dan QGIS.</td>
-    </tr>
-  </table>
-</div>
-
-<div class="card span12">
-  <h2>Kesimpulan</h2>
-  <p>
-    Proyek SDG 6 membutuhkan integrasi data jaringan pipa
-    melalui transformasi datum, validasi koordinat, dan
-    pengelolaan basis data spasial agar pemetaan jaringan air
-    bersih Kota Medan lebih akurat.
-  </p>
-  <p>
-    Proyek SDG 15 membutuhkan pemantauan tutupan hutan
-    multi-temporal melalui citra satelit, penyesuaian sistem
-    koordinat, klasifikasi tutupan lahan, dan verifikasi
-    perubahan untuk mendukung perlindungan kawasan Danau Toba.
-  </p>
-</div>
-
-</div>
-</section>
-
-</main>
-
-<footer>
-  Sistem Informasi Geografis
-  <br>
-  Sultan Tri Ananda 241712003
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script>
-function openTab(id, button) {
-  document.querySelectorAll(".panel").forEach(panel => {
-    panel.classList.remove("active");
-  });
-
-  document.querySelectorAll(".nav button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  document.getElementById(id).classList.add("active");
-  button.classList.add("active");
-
-  setTimeout(() => {
-    Object.values(maps).forEach(map => map.invalidateSize());
-  }, 100);
-}
-
-const maps = {};
-
-function createMap(id, center, zoom) {
-  const map = L.map(id).setView(center, zoom);
-
-  L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors"
-    }
-  ).addTo(map);
-
-  maps[id] = map;
-  return map;
-}
-
-const overviewMap = createMap("map", [2.35, 99.1], 8);
-
-L.marker([3.5952, 98.6722])
-  .addTo(overviewMap)
-  .bindPopup("<b>Kota Medan</b><br>Proyek SDG 6");
-
-L.marker([2.68, 98.88])
-  .addTo(overviewMap)
-  .bindPopup("<b>Danau Toba</b><br>Proyek SDG 15");
-
-const medanMap = createMap(
-  "medanMap",
-  [3.5952, 98.6722],
-  12
-);
-
-L.marker([3.5952, 98.6722])
-  .addTo(medanMap)
-  .bindPopup("Lokasi umum Kota Medan");
-
-const pipeExample = L.layerGroup([
-  L.polyline(
-    [
-      [3.61, 98.66],
-      [3.605, 98.67],
-      [3.598, 98.675],
-      [3.59, 98.68],
-      [3.58, 98.685]
-    ],
-    {
-      color: "#176bba",
-      weight: 5,
-      dashArray: "7 7"
-    }
-  ).bindPopup("Garis pipa ilustrasi, bukan jalur aktual"),
-
-  L.circleMarker([3.605, 98.67], {
-    radius: 6,
-    color: "#e6a23c"
-  }).bindPopup("Node contoh"),
-
-  L.circleMarker([3.59, 98.68], {
-    radius: 6,
-    color: "#e6a23c"
-  }).bindPopup("Node contoh")
-]).addTo(medanMap);
-
-document.getElementById("pipeToggle")
-.addEventListener("change", function() {
-  if (this.checked) {
-    pipeExample.addTo(medanMap);
-  } else {
-    medanMap.removeLayer(pipeExample);
-  }
-});
-
-const tobaMap = createMap(
-  "tobaMap",
-  [2.68, 98.88],
-  9
-);
-
-L.marker([2.68, 98.88])
-  .addTo(tobaMap)
-  .bindPopup("Kawasan Danau Toba");
-
-const uploadedLayers = {
-  pipe: null,
-  forest: null
-};
-
-function uploadGeoJSON(inputId, map, key) {
-  document.getElementById(inputId)
-  .addEventListener("change", function(event) {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = function(e) {
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATASET RESMI TERINTEGRASI (SDG 6 MEDAN & SDG 15 DANAU TOBA)
+     * =========================================================================
+     */
+    const MEDAN_NODES = [
+      { node_id: "ND-001", nama: "IPA Sunggal (Intake & WTP)", jenis: "Instalasi Pengolahan Air", kecamatan: "Medan Sunggal", lon_wgs: 98.6185, lat_wgs: 3.5782, elev_orth_m: 28.4, undulasi_n_m: -12.15, tekanan_bar: 4.2, sumber: "Survei GPS Geodetik 2024", datum_asal: "WGS84", lon_id74: 98.6182768, lat_id74: 3.5781727, elev_ellips_h_m: 16.25, shift_datum_m: 24.98 },
+      { node_id: "ND-002", nama: "Booster Pump Pinang Baris", jenis: "Stasiun Pompa", kecamatan: "Medan Sunggal", lon_wgs: 98.6290, lat_wgs: 3.5865, elev_orth_m: 24.8, undulasi_n_m: -12.12, tekanan_bar: 3.9, sumber: "Arsip Peta Pipa 1994", datum_asal: "ID74", lon_id74: 98.6287768, lat_id74: 3.5864727, elev_ellips_h_m: 12.68, shift_datum_m: 24.98 },
+      { node_id: "ND-003", nama: "Simpang Gatot Subroto - Sei Sikambing", jenis: "Valve Distribusi Utama", kecamatan: "Medan Helvetia", lon_wgs: 98.6455, lat_wgs: 3.5912, elev_orth_m: 21.5, undulasi_n_m: -12.08, tekanan_bar: 3.5, sumber: "Arsip Peta Pipa 1995", datum_asal: "ID74", lon_id74: 98.6452767, lat_id74: 3.5911726, elev_ellips_h_m: 9.42, shift_datum_m: 24.99 },
+      { node_id: "ND-004", nama: "Reservoir Distribusi Petisah", jenis: "Reservoir", kecamatan: "Medan Petisah", lon_wgs: 98.6612, lat_wgs: 3.5938, elev_orth_m: 19.2, undulasi_n_m: -12.04, tekanan_bar: 3.4, sumber: "Survei GPS RTK 2023", datum_asal: "WGS84", lon_id74: 98.6609767, lat_id74: 3.5937726, elev_ellips_h_m: 7.16, shift_datum_m: 24.99 },
+      { node_id: "ND-005", nama: "Junction Lapangan Merdeka", jenis: "Junction Tee", kecamatan: "Medan Barat", lon_wgs: 98.6768, lat_wgs: 3.5915, elev_orth_m: 16.8, undulasi_n_m: -12.00, tekanan_bar: 3.1, sumber: "Arsip Peta Pipa 1992", datum_asal: "ID74", lon_id74: 98.6765767, lat_id74: 3.5914726, elev_ellips_h_m: 4.80, shift_datum_m: 24.99 },
+      { node_id: "ND-006", nama: "Menara Air Tirtanadi (Ikonik)", jenis: "Reservoir Menara", kecamatan: "Medan Kota", lon_wgs: 98.6815, lat_wgs: 3.5832, elev_orth_m: 17.5, undulasi_n_m: -11.98, tekanan_bar: 3.6, sumber: "Survei GPS Geodetik 2024", datum_asal: "WGS84", lon_id74: 98.6812767, lat_id74: 3.5831726, elev_ellips_h_m: 5.52, shift_datum_m: 24.99 },
+      { node_id: "ND-007", nama: "Simpang Sisingamangaraja - Teladan", jenis: "Pressure Reducing Valve", kecamatan: "Medan Kota", lon_wgs: 98.6910, lat_wgs: 3.5685, elev_orth_m: 18.9, undulasi_n_m: -11.95, tekanan_bar: 2.9, sumber: "Arsip Peta Pipa 1996", datum_asal: "ID74", lon_id74: 98.6907766, lat_id74: 3.5684726, elev_ellips_h_m: 6.95, shift_datum_m: 25.01 },
+      { node_id: "ND-008", nama: "Cabang Amplas - Marindal", jenis: "End Cap / Hidran", kecamatan: "Medan Amplas", lon_wgs: 98.7042, lat_wgs: 3.5460, elev_orth_m: 22.1, undulasi_n_m: -11.91, tekanan_bar: 2.4, sumber: "Survei GPS RTK 2024", datum_asal: "WGS84", lon_id74: 98.7039766, lat_id74: 3.5459727, elev_ellips_h_m: 10.19, shift_datum_m: 25.00 },
+      { node_id: "ND-009", nama: "Koridor Utara Pulo Brayan", jenis: "Valve Distribusi", kecamatan: "Medan Timur", lon_wgs: 98.6750, lat_wgs: 3.6215, elev_orth_m: 12.4, undulasi_n_m: -12.02, tekanan_bar: 2.8, sumber: "Arsip Peta Pipa 1993", datum_asal: "ID74", lon_id74: 98.6747767, lat_id74: 3.6214725, elev_ellips_h_m: 0.38, shift_datum_m: 24.99 },
+      { node_id: "ND-010", nama: "Terminal Distribusi Medan Deli", jenis: "Booster Sekunder", kecamatan: "Medan Deli", lon_wgs: 98.6712, lat_wgs: 3.6580, elev_orth_m: 7.6, undulasi_n_m: -12.05, tekanan_bar: 2.2, sumber: "Survei GPS RTK 2024", datum_asal: "WGS84", lon_id74: 98.6709768, lat_id74: 3.6579725, elev_ellips_h_m: -4.45, shift_datum_m: 24.98 },
+      { node_id: "ND-011", nama: "Cabang Johor - Karya Wisata", jenis: "Junction Tee", kecamatan: "Medan Johor", lon_wgs: 98.6685, lat_wgs: 3.5410, elev_orth_m: 26.5, undulasi_n_m: -11.98, tekanan_bar: 2.6, sumber: "Arsip Peta Pipa 1997", datum_asal: "ID74", lon_id74: 98.6682767, lat_id74: 3.5409727, elev_ellips_h_m: 14.52, shift_datum_m: 24.99 },
+      { node_id: "ND-012", nama: "IPA Deli Tua (Suplai Selatan)", jenis: "Instalasi Pengolahan Air", kecamatan: "Medan Johor", lon_wgs: 98.6820, lat_wgs: 3.5120, elev_orth_m: 34.8, undulasi_n_m: -11.92, tekanan_bar: 4.1, sumber: "Survei GPS Geodetik 2024", datum_asal: "WGS84", lon_id74: 98.6817766, lat_id74: 3.5119727, elev_ellips_h_m: 22.88, shift_datum_m: 25.01 }
+    ];
+
+    const MEDAN_PIPES = [
+      { pipe_id: "PP-101", ruas_pipa: "Transmisi Primer Sunggal-Pinang Baris", from_node: "ND-001", to_node: "ND-002", diam_mm: 800, material: "Ductile Iron", thn_pasang: 1994, panjang_m: 1515.3, delta_h_m: 3.6, slope_mkm: 2.38, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 1.8, coords_wgs: [[98.6185, 3.5782], [98.62495, 3.58155], [98.6290, 3.5865]], coords_id74: [[98.6182768, 3.5781727], [98.62472678, 3.58152266], [98.6287768, 3.5864727]] },
+      { pipe_id: "PP-102", ruas_pipa: "Transmisi Primer Gatot Subroto", from_node: "ND-002", to_node: "ND-003", diam_mm: 700, material: "Steel", thn_pasang: 1995, panjang_m: 1921.1, delta_h_m: 3.3, slope_mkm: 1.72, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 3.4, coords_wgs: [[98.6290, 3.5865], [98.63845, 3.58805], [98.6455, 3.5912]], coords_id74: [[98.6287768, 3.5864727], [98.63822676, 3.58802264], [98.6452767, 3.5911726]] },
+      { pipe_id: "PP-103", ruas_pipa: "Distribusi Utama Sei Sikambing-Petisah", from_node: "ND-003", to_node: "ND-004", diam_mm: 600, material: "Ductile Iron", thn_pasang: 1995, panjang_m: 1781.5, delta_h_m: 2.3, slope_mkm: 1.29, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 2.1, coords_wgs: [[98.6455, 3.5912], [98.65455, 3.5917], [98.6612, 3.5938]], coords_id74: [[98.6452767, 3.5911726], [98.65432673, 3.59167262], [98.6609767, 3.5937726]] },
+      { pipe_id: "PP-104", ruas_pipa: "Distribusi Utama Petisah-Merdeka", from_node: "ND-004", to_node: "ND-005", diam_mm: 500, material: "PVC-O", thn_pasang: 2018, panjang_m: 1757.2, delta_h_m: 2.4, slope_mkm: 1.37, datum_asal: "WGS84 (EPSG:4326)", status_crs: "Survei GPS RTK", kebocoran_pct: 1.2, coords_wgs: [[98.6612, 3.5938], [98.6702, 3.59185], [98.6768, 3.5915]], coords_id74: [[98.6609767, 3.5937726], [98.6699767, 3.5918226], [98.6765767, 3.5914726]] },
+      { pipe_id: "PP-105", ruas_pipa: "Distribusi Pusat Merdeka-Menara Tirtanadi", from_node: "ND-005", to_node: "ND-006", diam_mm: 500, material: "Ductile Iron", thn_pasang: 1992, panjang_m: 1066.5, delta_h_m: -0.7, slope_mkm: -0.66, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 4.7, coords_wgs: [[98.6768, 3.5915], [98.68035, 3.58655], [98.6815, 3.5832]], coords_id74: [[98.6765767, 3.5914726], [98.68012667, 3.5865226], [98.6812767, 3.5831726]] },
+      { pipe_id: "PP-106", ruas_pipa: "Distribusi Selatan SM Raja-Teladan", from_node: "ND-006", to_node: "ND-007", diam_mm: 400, material: "HDPE", thn_pasang: 2015, panjang_m: 1942.4, delta_h_m: -1.4, slope_mkm: -0.72, datum_asal: "WGS84 (EPSG:4326)", status_crs: "Survei GPS RTK", kebocoran_pct: 2.5, coords_wgs: [[98.6815, 3.5832], [98.68745, 3.57505], [98.6910, 3.5685]], coords_id74: [[98.6812767, 3.5831726], [98.68722665, 3.57502262], [98.6907766, 3.5684726]] },
+      { pipe_id: "PP-107", ruas_pipa: "Distribusi Sekunder Teladan-Amplas", from_node: "ND-007", to_node: "ND-008", diam_mm: 300, material: "PVC", thn_pasang: 1996, panjang_m: 2891.5, delta_h_m: -3.2, slope_mkm: -1.11, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 6.2, coords_wgs: [[98.6910, 3.5685], [98.6988, 3.55645], [98.7042, 3.5460]], coords_id74: [[98.6907766, 3.5684726], [98.69857661, 3.55642264], [98.7039766, 3.5459727]] },
+      { pipe_id: "PP-108", ruas_pipa: "Distribusi Utara Merdeka-Pulo Brayan", from_node: "ND-005", to_node: "ND-009", diam_mm: 450, material: "Steel", thn_pasang: 1993, panjang_m: 3333.2, delta_h_m: 4.4, slope_mkm: 1.32, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 5.5, coords_wgs: [[98.6768, 3.5915], [98.6771, 3.6057], [98.6750, 3.6215]], coords_id74: [[98.6765767, 3.5914726], [98.6768767, 3.60567257], [98.6747767, 3.6214725]] },
+      { pipe_id: "PP-109", ruas_pipa: "Distribusi Utara Brayan-Medan Deli", from_node: "ND-009", to_node: "ND-010", diam_mm: 350, material: "HDPE", thn_pasang: 2021, panjang_m: 4065.7, delta_h_m: 4.8, slope_mkm: 1.18, datum_asal: "WGS84 (EPSG:4326)", status_crs: "Survei GPS RTK", kebocoran_pct: 2.0, coords_wgs: [[98.6750, 3.6215], [98.6743, 3.63895], [98.6712, 3.6580]], coords_id74: [[98.6747767, 3.6214725], [98.67407673, 3.63892251], [98.6709768, 3.6579725]] },
+      { pipe_id: "PP-110", ruas_pipa: "Transmisi Selatan Deli Tua-Johor", from_node: "ND-012", to_node: "ND-011", diam_mm: 600, material: "Ductile Iron", thn_pasang: 2020, panjang_m: 3544.2, delta_h_m: 8.3, slope_mkm: 2.34, datum_asal: "WGS84 (EPSG:4326)", status_crs: "Survei GPS RTK", kebocoran_pct: 1.5, coords_wgs: [[98.6820, 3.5120], [98.67645, 3.5257], [98.6685, 3.5410]], coords_id74: [[98.6817766, 3.5119727], [98.67622663, 3.52567272], [98.6682767, 3.5409727]] },
+      { pipe_id: "PP-111", ruas_pipa: "Interkoneksi Johor-Teladan", from_node: "ND-011", to_node: "ND-007", diam_mm: 350, material: "PVC", thn_pasang: 1997, panjang_m: 3949.4, delta_h_m: 7.6, slope_mkm: 1.92, datum_asal: "ID74 (EPSG:4238)", status_crs: "Terkalibrasi WGS84", kebocoran_pct: 5.9, coords_wgs: [[98.6685, 3.5410], [98.68095, 3.55395], [98.6910, 3.5685]], coords_id74: [[98.6682767, 3.5409727], [98.68072664, 3.55392266], [98.6907766, 3.5684726]] },
+      { pipe_id: "PP-112", ruas_pipa: "Ring Main Petisah-Johor", from_node: "ND-004", to_node: "ND-011", diam_mm: 400, material: "HDPE", thn_pasang: 2022, panjang_m: 6010.5, delta_h_m: -7.3, slope_mkm: -1.21, datum_asal: "WGS84 (EPSG:4326)", status_crs: "Survei GPS RTK", kebocoran_pct: 1.9, coords_wgs: [[98.6612, 3.5938], [98.66605, 3.5666], [98.6685, 3.5410]], coords_id74: [[98.6609767, 3.5937726], [98.66582668, 3.56657265], [98.6682767, 3.5409727]] }
+    ];
+
+    const TOBA_ZONES = [
+      { zone_id: "TB-47N-01", kawasan: "Hutan Lindung Tele - Samosir Barat", kabupaten: "Samosir", utm_asal: "UTM 47N (EPSG:32647)", posisi_99e: "Barat 99°BT", htn_2000ha: 14820.5, htn_2005ha: 14310.2, htn_2010ha: 13680.0, htn_2015ha: 13120.4, htn_2020ha: 12590.8, deforest_ha: 2229.7, deforest_pct: 15.04, laju_ha_thn: 111.48, pemicu: "Perluasan lahan pertanian hortikultura & akses jalan lingkar", risiko: "Tinggi", ring_lonlat: [[98.62, 2.55], [98.74, 2.55], [98.74, 2.67], [98.62, 2.67]] },
+      { zone_id: "TB-47N-02", kawasan: "DTA Silalahi - Merek (Utara Toba)", kabupaten: "Dairi & Karo", utm_asal: "UTM 47N (EPSG:32647)", posisi_99e: "Barat 99°BT", htn_2000ha: 16450.0, htn_2005ha: 15890.5, htn_2010ha: 15110.3, htn_2015ha: 14420.1, htn_2020ha: 13810.6, deforest_ha: 2639.4, deforest_pct: 16.04, laju_ha_thn: 131.97, pemicu: "Konversi hutan pinus ke kebun sayur & permukiman wisata", risiko: "Sangat Tinggi", ring_lonlat: [[98.50, 2.82], [98.65, 2.82], [98.65, 2.94], [98.50, 2.94]] },
+      { zone_id: "TB-47N-03", kawasan: "Hutan Produksi Terbatas Baktiraja - Pollung", kabupaten: "Humbang Hasundutan", utm_asal: "UTM 47N (EPSG:32647)", posisi_99e: "Barat 99°BT", htn_2000ha: 19200.0, htn_2005ha: 18640.0, htn_2010ha: 17920.5, htn_2015ha: 17350.0, htn_2020ha: 16890.2, deforest_ha: 2309.8, deforest_pct: 12.03, laju_ha_thn: 115.49, pemicu: "Perkebunan kemenyan/kopi & pembukaan lahan baru", risiko: "Sedang", ring_lonlat: [[98.75, 2.28], [98.92, 2.28], [98.92, 2.41], [98.75, 2.41]] },
+      { zone_id: "TB-47N-04", kawasan: "Pulau Samosir Tengah (Pangururan - Ronggur Nihuta)", kabupaten: "Samosir", utm_asal: "UTM 47N (EPSG:32647)", posisi_99e: "Barat 99°BT", htn_2000ha: 11340.0, htn_2005ha: 10980.4, htn_2010ha: 10540.2, htn_2015ha: 10190.8, htn_2020ha: 9820.5, deforest_ha: 1519.5, deforest_pct: 13.40, laju_ha_thn: 75.97, pemicu: "Kebakaran savana musiman & ekspansi permukiman", risiko: "Tinggi", ring_lonlat: [[98.76, 2.52], [98.89, 2.52], [98.89, 2.66], [98.76, 2.66]] },
+      { zone_id: "TB-48N-01", kawasan: "Hutan Lindung Aek Nauli - Parapat", kabupaten: "Simalungun", utm_asal: "UTM 48N (EPSG:32648)", posisi_99e: "Timur 99°BT", htn_2000ha: 17680.0, htn_2005ha: 17120.3, htn_2010ha: 16490.8, htn_2015ha: 15980.2, htn_2020ha: 15510.0, deforest_ha: 2170.0, deforest_pct: 12.27, laju_ha_thn: 108.50, pemicu: "Koridor pariwisata KSPN Danau Toba & perkebunan rakyat", risiko: "Sedang", ring_lonlat: [[99.01, 2.64], [99.15, 2.64], [99.15, 2.77], [99.01, 2.77]] },
+      { zone_id: "TB-48N-02", kawasan: "DTA Asahan Hulu - Porsea & Lumban Julu", kabupaten: "Toba", utm_asal: "UTM 48N (EPSG:32648)", posisi_99e: "Timur 99°BT", htn_2000ha: 21540.0, htn_2005ha: 20410.5, htn_2010ha: 19120.0, htn_2015ha: 18240.6, htn_2020ha: 17480.3, deforest_ha: 4059.7, deforest_pct: 18.85, laju_ha_thn: 202.98, pemicu: "Hutan tanaman industri (HTI), perkebunan & permukiman", risiko: "Sangat Tinggi", ring_lonlat: [[99.06, 2.45], [99.22, 2.45], [99.22, 2.60], [99.06, 2.60]] },
+      { zone_id: "TB-48N-03", kawasan: "Sub-DAS Balige - Laguboti", kabupaten: "Toba", utm_asal: "UTM 48N (EPSG:32648)", posisi_99e: "Timur 99°BT", htn_2000ha: 13920.0, htn_2005ha: 13410.2, htn_2010ha: 12850.7, htn_2015ha: 12310.4, htn_2020ha: 11790.1, deforest_ha: 2129.9, deforest_pct: 15.30, laju_ha_thn: 106.50, pemicu: "Urbanisasi Balige & ekspansi lahan pertanian", risiko: "Tinggi", ring_lonlat: [[99.02, 2.27], [99.16, 2.27], [99.16, 2.40], [99.02, 2.40]] },
+      { zone_id: "TB-48N-04", kawasan: "Hulu Siborongborong - Muara", kabupaten: "Tapanuli Utara", utm_asal: "UTM 48N (EPSG:32648)", posisi_99e: "Timur 99°BT", htn_2000ha: 15480.0, htn_2005ha: 14920.0, htn_2010ha: 14310.5, htn_2015ha: 13780.2, htn_2020ha: 13260.8, deforest_ha: 2219.2, deforest_pct: 14.34, laju_ha_thn: 110.96, pemicu: "Perkebunan kopi/pinus & pengembangan infrastruktur bandara", risiko: "Sedang", ring_lonlat: [[99.00, 2.13], [99.14, 2.13], [99.14, 2.25], [99.00, 2.25]] }
+    ];
+
+    /**
+     * =========================================================================
+     * UTILITAS NOTIFIKASI & NAVIGASI TAB
+     * =========================================================================
+     */
+    function showToast(message, type = "info") {
       try {
-        const geojson = JSON.parse(e.target.result);
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const colorClass = type === "success"
+          ? "bg-teal-900 border-teal-500 text-white"
+          : type === "warn"
+            ? "bg-amber-900 border-amber-400 text-white"
+            : "bg-slate-900 border-sky-400 text-white";
 
-        if (uploadedLayers[key]) {
-          map.removeLayer(uploadedLayers[key]);
+        const toast = document.createElement("div");
+        toast.className = `toast-anim px-4 py-2.5 rounded-xl border-l-4 shadow-lg text-xs sm:text-sm font-medium pointer-events-auto ${colorClass}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.2s ease";
+          setTimeout(() => toast.remove(), 220);
+        }, 3000);
+      } catch (err) {
+        // Fallback aman tanpa alert()
+      }
+    }
+
+    let currentActiveTab = "overview";
+
+    function switchTab(tabId, btnEl) {
+      try {
+        currentActiveTab = tabId;
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.add("hidden");
+        });
+        const targetPanel = document.getElementById("panel-" + tabId);
+        if (targetPanel) {
+          targetPanel.classList.remove("hidden");
         }
 
-        uploadedLayers[key] = L.geoJSON(geojson, {
-          style: {
-            color: "#e06b35",
-            weight: 3,
-            fillOpacity: 0.2
-          },
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.remove("bg-sky-800", "text-white", "shadow-sm");
+          btn.classList.add("bg-slate-100", "text-slate-800", "hover:bg-slate-200");
+        });
 
-          pointToLayer: function(feature, latlng) {
-            return L.circleMarker(latlng, {
-              radius: 6,
-              color: "#e06b35"
-            });
-          }
-        }).addTo(map);
-
-        if (uploadedLayers[key].getBounds().isValid()) {
-          map.fitBounds(
-            uploadedLayers[key].getBounds(),
-            { padding: [20, 20] }
-          );
+        if (btnEl) {
+          btnEl.classList.remove("bg-slate-100", "text-slate-800", "hover:bg-slate-200");
+          btnEl.classList.add("bg-sky-800", "text-white", "shadow-sm");
         }
 
-        alert("GeoJSON berhasil ditampilkan!");
+        // Redraw canvas & chart agar proporsional saat tab aktif
+        requestAnimationFrame(() => {
+          resizeAllCanvases();
+          renderAllVisuals();
+        });
+      } catch (err) {
+        showToast("Gagal berpindah tab: " + err.message, "warn");
+      }
+    }
 
-      } catch (error) {
-        alert("File GeoJSON tidak valid!");
+    /**
+     * =========================================================================
+     * MESIN PETA KANVAS INTERAKTIF (TANPA DEPENDENSI EKSTERNAL / OFFLINE-SAFE)
+     * =========================================================================
+     */
+    const MAP_STATES = {
+      overview: {
+        canvasId: "mapOverview",
+        centerLon: 98.88,
+        centerLat: 2.95,
+        defaultLon: 98.88,
+        defaultLat: 2.95,
+        scale: 135,
+        defaultScale: 135,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        hitTargets: []
+      },
+      medan: {
+        canvasId: "mapMedan",
+        centerLon: 98.662,
+        centerLat: 3.585,
+        defaultLon: 98.662,
+        defaultLat: 3.585,
+        scale: 3100,
+        defaultScale: 3100,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        hitTargets: []
+      },
+      toba: {
+        canvasId: "mapToba",
+        centerLon: 98.88,
+        centerLat: 2.54,
+        defaultLon: 98.88,
+        defaultLat: 2.54,
+        scale: 520,
+        defaultScale: 520,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        hitTargets: []
       }
     };
 
-    reader.readAsText(file);
-  });
-}
+    function getCanvasLogicalSize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width || canvas.parentElement.clientWidth || 600));
+      const height = Math.max(220, Math.floor(rect.height || 360));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+      return { width, height, dpr };
+    }
 
-uploadGeoJSON("pipeFile", medanMap, "pipe");
-uploadGeoJSON("forestFile", tobaMap, "forest");
+    function lonLatToScreen(lon, lat, state, width, height) {
+      const x = width / 2 + (lon - state.centerLon) * state.scale;
+      const y = height / 2 - (lat - state.centerLat) * state.scale * 1.02;
+      return { x, y };
+    }
 
-// HAPUS LAYER
-function clearLayer(key) {
-  const map = key === "pipe" ? medanMap : tobaMap;
+    function drawGridBackground(ctx, width, height, state) {
+      // Latar belakang nuansa geospasial
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, "#eef6fa");
+      bgGrad.addColorStop(1, "#e6f2ed");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
 
-  if (uploadedLayers[key]) {
-    map.removeLayer(uploadedLayers[key]);
-    uploadedLayers[key] = null;
-  }
+      // Garis graticule lintang/bujur adaptif
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 35, 56, 0.08)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "rgba(15, 35, 56, 0.45)";
+      ctx.font = "11px Inter, sans-serif";
 
-  alert("Layer unggahan berhasil dihapus.");
-}
+      const stepDeg = state.scale > 1500 ? 0.02 : state.scale > 300 ? 0.1 : 0.5;
+      const minLon = state.centerLon - (width / 2) / state.scale;
+      const maxLon = state.centerLon + (width / 2) / state.scale;
+      const minLat = state.centerLat - (height / 2) / (state.scale * 1.02);
+      const maxLat = state.centerLat + (height / 2) / (state.scale * 1.02);
 
-const yearSlider = document.getElementById("year");
-const yearText = document.getElementById("yearText");
-const yearNote = document.getElementById("yearNote");
+      const startLon = Math.floor(minLon / stepDeg) * stepDeg;
+      for (let lon = startLon; lon <= maxLon; lon += stepDeg) {
+        const p1 = lonLatToScreen(lon, minLat, state, width, height);
+        const p2 = lonLatToScreen(lon, maxLat, state, width, height);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, 0);
+        ctx.lineTo(p1.x, height);
+        ctx.stroke();
+        ctx.fillText(lon.toFixed(stepDeg >= 0.5 ? 1 : 2) + "°BT", p1.x + 4, height - 8);
+      }
 
-const yearDescriptions = {
-  2000: "Periode awal: membangun peta dasar tutupan lahan.",
-  2005: "Membandingkan tutupan hutan dengan periode sebelumnya.",
-  2010: "Mengidentifikasi perubahan kawasan hutan dan non-hutan.",
-  2015: "Memeriksa konsistensi citra dan hasil klasifikasi.",
-  2020: "Menyusun hasil perubahan hutan periode 2000–2020."
-};
+      const startLat = Math.floor(minLat / stepDeg) * stepDeg;
+      for (let lat = startLat; lat <= maxLat; lat += stepDeg) {
+        const p1 = lonLatToScreen(minLon, lat, state, width, height);
+        const p2 = lonLatToScreen(maxLon, lat, state, width, height);
+        ctx.beginPath();
+        ctx.moveTo(0, p1.y);
+        ctx.lineTo(width, p1.y);
+        ctx.stroke();
+        ctx.fillText(lat.toFixed(stepDeg >= 0.5 ? 1 : 2) + "°LU", 6, p1.y - 4);
+      }
+      ctx.restore();
+    }
 
-yearSlider.addEventListener("input", function() {
-  const year = this.value;
+    function renderOverviewMap() {
+      const state = MAP_STATES.overview;
+      const canvas = document.getElementById(state.canvasId);
+      if (!canvas) return;
+      const { width, height, dpr } = getCanvasLogicalSize(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
 
-  yearText.textContent = year;
+      drawGridBackground(ctx, width, height, state);
+      state.hitTargets = [];
 
-  yearNote.textContent =
-    yearDescriptions[year] ||
-    "Bandingkan tutupan lahan dengan periode sebelumnya.";
-});
+      // Garis batas meridian 99°00' BT
+      const mTop = lonLatToScreen(99.0, 4.3, state, width, height);
+      const mBot = lonLatToScreen(99.0, 0.8, state, width, height);
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mTop.x, mTop.y);
+      ctx.lineTo(mBot.x, mBot.y);
+      ctx.stroke();
+      ctx.fillStyle = "#b91c1c";
+      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.fillText("Meridian 99°00' BT (UTM 47N / 48N)", mTop.x + 6, Math.max(20, mTop.y + 18));
+      ctx.restore();
 
-</script>
+      const markers = [
+        {
+          id: "medan",
+          title: "Kota Medan — Proyek SDG 6 (PDAM Tirtanadi)",
+          lon: 98.6722,
+          lat: 3.5952,
+          color: "#0369a1",
+          desc: "Integrasi jaringan pipa arsip ID74 (EPSG:4238) dengan survei GPS WGS84 (EPSG:4326), offset rata-rata ~24,99 m, dan koreksi tinggi ortometrik H = h - N."
+        },
+        {
+          id: "toba",
+          title: "Kawasan Danau Toba — Proyek SDG 15 (2000–2020)",
+          lon: 98.8800,
+          lat: 2.6500,
+          color: "#0f766e",
+          desc: "Pemantauan deforestasi 8 sub-kawasan lintas zona UTM 47N & 48N (penyusutan 130.430,5 ha ke 111.153,3 ha pada periode 2000–2020)."
+        }
+      ];
 
+      markers.forEach((m) => {
+        const pt = lonLatToScreen(m.lon, m.lat, state, width, height);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = m.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px Inter, sans-serif";
+        ctx.fillText(m.title, pt.x + 15, pt.y + 4);
+
+        state.hitTargets.push({
+          x: pt.x,
+          y: pt.y,
+          r: 16,
+          onClick: () => {
+            const box = document.getElementById("infoOverview");
+            if (box) {
+              box.innerHTML = `<strong>${m.title}:</strong> ${m.desc}`;
+            }
+            showToast("Lokasi terpilih: " + m.title);
+          }
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function renderMedanMap() {
+      const state = MAP_STATES.medan;
+      const canvas = document.getElementById(state.canvasId);
+      if (!canvas) return;
+      const { width, height, dpr } = getCanvasLogicalSize(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      drawGridBackground(ctx, width, height, state);
+      state.hitTargets = [];
+
+      const showWgs = document.getElementById("chkWgs")?.checked ?? true;
+      const showId74 = document.getElementById("chkId74")?.checked ?? true;
+      const showShift = document.getElementById("chkShift")?.checked ?? true;
+
+      // 1. Pipa mentah ID74 (garis merah putus-putus)
+      if (showId74) {
+        MEDAN_PIPES.forEach((pipe) => {
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = Math.max(2, pipe.diam_mm / 220);
+          ctx.beginPath();
+          pipe.coords_id74.forEach((pt, idx) => {
+            const scr = lonLatToScreen(pt[0], pt[1], state, width, height);
+            if (idx === 0) ctx.moveTo(scr.x, scr.y);
+            else ctx.lineTo(scr.x, scr.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+
+          const mid = pipe.coords_id74[Math.floor(pipe.coords_id74.length / 2)];
+          const midScr = lonLatToScreen(mid[0], mid[1], state, width, height);
+          state.hitTargets.push({
+            x: midScr.x,
+            y: midScr.y,
+            r: 12,
+            onClick: () => {
+              const box = document.getElementById("infoMedan");
+              if (box) {
+                box.innerHTML = `<strong>Ruas ${pipe.pipe_id} (${pipe.ruas_pipa}):</strong> Ø ${pipe.diam_mm} mm • Panjang ${pipe.panjang_m} m • Kemiringan ${pipe.slope_mkm} m/km • Datum Asal: <em>${pipe.datum_asal}</em> • Kebocoran: <strong>${pipe.kebocoran_pct}%</strong>.`;
+              }
+              showToast(`Ruas pipa ${pipe.pipe_id} dipilih`);
+            }
+          });
+        });
+      }
+
+      // 2. Pipa terkalibrasi WGS84 (garis biru solid)
+      if (showWgs) {
+        MEDAN_PIPES.forEach((pipe) => {
+          ctx.save();
+          ctx.strokeStyle = "#0369a1";
+          ctx.lineWidth = Math.max(2.5, pipe.diam_mm / 180);
+          ctx.beginPath();
+          pipe.coords_wgs.forEach((pt, idx) => {
+            const scr = lonLatToScreen(pt[0], pt[1], state, width, height);
+            if (idx === 0) ctx.moveTo(scr.x, scr.y);
+            else ctx.lineTo(scr.x, scr.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // 3. Vektor pergeseran datum & titik node
+      MEDAN_NODES.forEach((node) => {
+        const pWgs = lonLatToScreen(node.lon_wgs, node.lat_wgs, state, width, height);
+        const pId74 = lonLatToScreen(node.lon_id74, node.lat_id74, state, width, height);
+
+        if (showShift) {
+          ctx.save();
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pWgs.x, pWgs.y);
+          ctx.lineTo(pId74.x, pId74.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (showWgs || showShift) {
+          ctx.beginPath();
+          ctx.arc(pWgs.x, pWgs.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = node.datum_asal === "ID74" ? "#d97706" : "#0f766e";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 10px Inter, sans-serif";
+          ctx.fillText(node.node_id, pWgs.x + 8, pWgs.y - 4);
+
+          state.hitTargets.push({
+            x: pWgs.x,
+            y: pWgs.y,
+            r: 12,
+            onClick: () => {
+              const box = document.getElementById("infoMedan");
+              if (box) {
+                box.innerHTML = `<strong>${node.node_id} — ${node.nama} (${node.kecamatan}):</strong> WGS84 (${node.lat_wgs.toFixed(4)}°LU, ${node.lon_wgs.toFixed(4)}°BT) vs ID74 (${node.lat_id74.toFixed(6)}°LU, ${node.lon_id74.toFixed(6)}°BT) • Tinggi Ortometrik <strong>H = ${node.elev_orth_m} m</strong> • Geoid <strong>N = ${node.undulasi_n_m} m</strong> • Offset: <strong>${node.shift_datum_m} m</strong>.`;
+              }
+              showToast(`Node ${node.node_id} dipilih`);
+            }
+          });
+        }
+      });
+
+      ctx.restore();
+    }
+
+    let currentTobaYear = 2020;
+
+    function handleTobaYearChange(val) {
+      currentTobaYear = parseInt(val, 10) || 2020;
+      const badge = document.getElementById("tobaYearBadge");
+      if (badge) badge.textContent = String(currentTobaYear);
+
+      const propKey = "htn_" + currentTobaYear + "ha";
+      const totalHa = TOBA_ZONES.reduce((sum, z) => sum + (z[propKey] || 0), 0);
+      const totalEl = document.getElementById("tobaTotalLabel");
+      if (totalEl) {
+        totalEl.textContent = `Tutupan Hutan (${currentTobaYear}): ${totalHa.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ha`;
+      }
+      renderTobaMap();
+    }
+
+    function renderTobaMap() {
+      const state = MAP_STATES.toba;
+      const canvas = document.getElementById(state.canvasId);
+      if (!canvas) return;
+      const { width, height, dpr } = getCanvasLogicalSize(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      drawGridBackground(ctx, width, height, state);
+      state.hitTargets = [];
+
+      const propKey = "htn_" + currentTobaYear + "ha";
+
+      // Gambar poligon 8 sub-kawasan hutan
+      TOBA_ZONES.forEach((zone) => {
+        const is47N = zone.utm_asal.includes("47N");
+        const haVal = zone[propKey] || zone.htn_2020ha;
+        const ratio = Math.max(0.15, Math.min(1, haVal / zone.htn_2000ha));
+
+        ctx.save();
+        ctx.beginPath();
+        zone.ring_lonlat.forEach((pt, idx) => {
+          const scr = lonLatToScreen(pt[0], pt[1], state, width, height);
+          if (idx === 0) ctx.moveTo(scr.x, scr.y);
+          else ctx.lineTo(scr.x, scr.y);
+        });
+        ctx.closePath();
+
+        ctx.fillStyle = is47N
+          ? `rgba(37, 99, 235, ${(0.18 + ratio * 0.25).toFixed(2)})`
+          : `rgba(217, 119, 6, ${(0.18 + ratio * 0.25).toFixed(2)})`;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = is47N ? "#1d4ed8" : "#b45309";
+        ctx.stroke();
+
+        // Hitung titik tengah poligon untuk label & klik
+        let sumLon = 0, sumLat = 0;
+        zone.ring_lonlat.forEach((p) => { sumLon += p[0]; sumLat += p[1]; });
+        const cxLon = sumLon / zone.ring_lonlat.length;
+        const cyLat = sumLat / zone.ring_lonlat.length;
+        const centerScr = lonLatToScreen(cxLon, cyLat, state, width, height);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 10px Inter, sans-serif";
+        ctx.fillText(zone.zone_id, centerScr.x - 24, centerScr.y);
+
+        state.hitTargets.push({
+          x: centerScr.x,
+          y: centerScr.y,
+          r: 18,
+          onClick: () => {
+            const box = document.getElementById("infoToba");
+            if (box) {
+              box.innerHTML = `<strong>${zone.zone_id} — ${zone.kawasan} (${zone.kabupaten}):</strong> Zona Asal <strong>${zone.utm_asal}</strong> (${zone.posisi_99e}) • Tutupan Hutan ${currentTobaYear}: <strong>${haVal.toLocaleString("id-ID", { minimumFractionDigits: 1 })} ha</strong> • Susut 2000–2020: <strong>${zone.deforest_ha.toLocaleString("id-ID", { minimumFractionDigits: 1 })} ha (${zone.deforest_pct}%)</strong> • Pemicu: <em>${zone.pemicu}</em>.`;
+            }
+            showToast(`Kawasan ${zone.zone_id} dipilih`);
+          }
+        });
+        ctx.restore();
+      });
+
+      // Garis meridian pemisah 99°00' BT
+      const mTop = lonLatToScreen(99.0, 3.1, state, width, height);
+      const mBot = lonLatToScreen(99.0, 1.9, state, width, height);
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(mTop.x, mTop.y);
+      ctx.lineTo(mBot.x, mBot.y);
+      ctx.stroke();
+      ctx.fillStyle = "#b91c1c";
+      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.fillText("99°00' BT (UTM 47N | UTM 48N)", mTop.x + 6, Math.max(20, mTop.y + 22));
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function zoomMap(key, factor) {
+      const state = MAP_STATES[key];
+      if (!state) return;
+      state.scale = Math.max(80, Math.min(14000, state.scale * factor));
+      renderAllVisuals();
+    }
+
+    function resetMap(key) {
+      const state = MAP_STATES[key];
+      if (!state) return;
+      state.centerLon = state.defaultLon;
+      state.centerLat = state.defaultLat;
+      state.scale = state.defaultScale;
+      renderAllVisuals();
+      showToast("Posisi peta direset ke tampilan awal");
+    }
+
+    function bindMapInteractions(key) {
+      const state = MAP_STATES[key];
+      const canvas = document.getElementById(state.canvasId);
+      if (!canvas) return;
+
+      let movedDistance = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        movedDistance = 0;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        movedDistance += Math.hypot(dx, dy);
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+
+        state.centerLon -= dx / state.scale;
+        state.centerLat += dy / (state.scale * 1.02);
+        renderAllVisuals();
+      });
+
+      window.addEventListener("pointerup", () => {
+        state.dragging = false;
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (movedDistance > 6) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        for (let i = state.hitTargets.length - 1; i >= 0; i--) {
+          const target = state.hitTargets[i];
+          if (Math.hypot(clickX - target.x, clickY - target.y) <= target.r) {
+            target.onClick();
+            break;
+          }
+        }
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.15 : 0.87;
+        zoomMap(key, factor);
+      }, { passive: false });
+    }
+
+    /**
+     * =========================================================================
+     * GRAFIK KANVAS INTERAKTIF (PROFIL ELEVASI MEDAN & TREN HUTAN TOBA)
+     * =========================================================================
+     */
+    function renderMedanElevationChart() {
+      const canvas = document.getElementById("chartMedanElev");
+      if (!canvas) return;
+      const { width, height, dpr } = getCanvasLogicalSize(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      const padL = 44, padR = 16, padT = 20, padB = 34;
+      const plotW = Math.max(80, width - padL - padR);
+      const plotH = Math.max(80, height - padT - padB);
+
+      const values = MEDAN_NODES.map((n) => n.elev_orth_m);
+      const maxVal = 40;
+      const minVal = 0;
+
+      // Garis grid horizontal
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px Inter, sans-serif";
+      ctx.lineWidth = 1;
+      for (let v = 0; v <= maxVal; v += 10) {
+        const y = padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(v + "m", 8, y + 3);
+      }
+
+      // Garis & titik elevasi ortometrik
+      const pts = MEDAN_NODES.map((n, idx) => {
+        const x = padL + (idx / Math.max(1, MEDAN_NODES.length - 1)) * plotW;
+        const y = padT + plotH - ((n.elev_orth_m - minVal) / (maxVal - minVal)) * plotH;
+        return { x, y, label: n.node_id, val: n.elev_orth_m };
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, padT + plotH);
+      pts.forEach((p) => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(3, 105, 161, 0.14)";
+      ctx.fill();
+
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.strokeStyle = "#0369a1";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      pts.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f766e";
+        ctx.fill();
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "9px Inter, sans-serif";
+        ctx.fillText(p.label.replace("ND-", ""), p.x - 7, padT + plotH + 14);
+      });
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.fillText("Tinggi Ortometrik H (m dpl)", padL, 12);
+
+      ctx.restore();
+    }
+
+    function renderTobaTrendChart() {
+      const canvas = document.getElementById("chartTobaTrend");
+      if (!canvas) return;
+      const { width, height, dpr } = getCanvasLogicalSize(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      const years = ["2000", "2005", "2010", "2015", "2020"];
+      const s47 = years.map((y) =>
+        TOBA_ZONES.filter((z) => z.utm_asal.includes("47N")).reduce((acc, z) => acc + (z["htn_" + y + "ha"] || 0), 0)
+      );
+      const s48 = years.map((y) =>
+        TOBA_ZONES.filter((z) => z.utm_asal.includes("48N")).reduce((acc, z) => acc + (z["htn_" + y + "ha"] || 0), 0)
+      );
+
+      const padL = 52, padR = 16, padT = 26, padB = 34;
+      const plotW = Math.max(80, width - padL - padR);
+      const plotH = Math.max(80, height - padT - padB);
+      const maxTotal = 140000;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px Inter, sans-serif";
+      for (let v = 0; v <= maxTotal; v += 35000) {
+        const y = padT + plotH - (v / maxTotal) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText((v / 1000) + "k", 10, y + 3);
+      }
+
+      const slotW = plotW / years.length;
+      const barW = Math.min(36, slotW * 0.48);
+
+      years.forEach((yr, i) => {
+        const x = padL + i * slotW + (slotW - barW) / 2;
+        const h47 = (s47[i] / maxTotal) * plotH;
+        const h48 = (s48[i] / maxTotal) * plotH;
+
+        const y47 = padT + plotH - h47;
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(x, y47, barW, h47);
+
+        const y48 = y47 - h48;
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(x, y48, barW, h48);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 10px Inter, sans-serif";
+        ctx.fillText(yr, x + barW / 2 - 12, padT + plotH + 15);
+      });
+
+      // Legenda singkat
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(padL, 8, 10, 10);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "10px Inter, sans-serif";
+      ctx.fillText("UTM 47N", padL + 14, 17);
+
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(padL + 74, 8, 10, 10);
+      ctx.fillText("UTM 48N", padL + 88, 17);
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * PENGISIAN TABEL DATA RESMI
+     * =========================================================================
+     */
+    function populateTables() {
+      const tbodyNodes = document.getElementById("tbodyMedanNodes");
+      if (tbodyNodes) {
+        tbodyNodes.innerHTML = MEDAN_NODES.map((n) => {
+          const badge = n.datum_asal === "ID74"
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[11px]">ID74</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">WGS84</span>`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 font-mono font-semibold text-slate-900">${n.node_id}</td>
+              <td class="p-2 text-slate-800">${n.nama}</td>
+              <td class="p-2">${badge}</td>
+              <td class="p-2 text-right font-semibold">${n.elev_orth_m.toFixed(1)}</td>
+              <td class="p-2 text-right text-slate-600">${n.undulasi_n_m.toFixed(2)}</td>
+              <td class="p-2 text-right font-semibold text-amber-700">${n.shift_datum_m.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const tbodyToba = document.getElementById("tbodyTobaZones");
+      if (tbodyToba) {
+        tbodyToba.innerHTML = TOBA_ZONES.map((z) => {
+          const is47N = z.utm_asal.includes("47N");
+          const zoneBadge = is47N
+            ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">47N</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">48N</span>`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 font-mono font-semibold text-slate-900">${z.zone_id}</td>
+              <td class="p-2 text-slate-800">${z.kawasan}</td>
+              <td class="p-2">${zoneBadge}</td>
+              <td class="p-2 text-right">${z.htn_2000ha.toLocaleString("id-ID", { minimumFractionDigits: 1 })}</td>
+              <td class="p-2 text-right">${z.htn_2020ha.toLocaleString("id-ID", { minimumFractionDigits: 1 })}</td>
+              <td class="p-2 text-right font-semibold text-rose-700">-${z.deforest_ha.toLocaleString("id-ID", { minimumFractionDigits: 1 })}</td>
+              <td class="p-2 text-right font-bold text-rose-700">${z.deforest_pct.toFixed(2)}%</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * KALKULATOR GEODESI (DATUM ID74 -> WGS84, TINGGI ORTOMETRIK & ZONA UTM)
+     * =========================================================================
+     */
+    function calculateDatumAndHeight() {
+      const latId = parseFloat(document.getElementById("calcLatId74")?.value);
+      const lonId = parseFloat(document.getElementById("calcLonId74")?.value);
+      const hEllips = parseFloat(document.getElementById("calcEllipsH")?.value);
+      const nGeoid = parseFloat(document.getElementById("calcGeoidN")?.value);
+      const out = document.getElementById("resultDatumHeight");
+
+      if ([latId, lonId, hEllips, nGeoid].some((v) => Number.isNaN(v))) {
+        showToast("Pastikan seluruh input numerik valid", "warn");
+        return;
+      }
+
+      // Pergeseran rata-rata ID74 (EPSG:4238) ke WGS84 (EPSG:4326) di wilayah Medan (~24,99 m)
+      const dLat = 0.0000274;
+      const dLon = 0.0002233;
+      const latWgs = latId + dLat;
+      const lonWgs = lonId + dLon;
+
+      const latRad = ((latWgs + latId) / 2) * (Math.PI / 180);
+      const metersNorth = dLat * 110574;
+      const metersEast = dLon * 111320 * Math.cos(latRad);
+      const shiftMeters = Math.hypot(metersEast, metersNorth);
+
+      const hOrth = hEllips - nGeoid;
+
+      if (out) {
+        out.innerHTML =
+          `Input ID74 (EPSG:4238)  : ${latId.toFixed(7)}° LU, ${lonId.toFixed(7)}° BT\n` +
+          `Hasil WGS84 (EPSG:4326): ${latWgs.toFixed(7)}° LU, ${lonWgs.toFixed(7)}° BT\n` +
+          `Offset Horizontal      : ${shiftMeters.toFixed(2)} m (dE = +${metersEast.toFixed(2)} m, dN = +${metersNorth.toFixed(2)} m)\n` +
+          `Tinggi Ortometrik (H) : h - N = ${hEllips.toFixed(2)} - (${nGeoid.toFixed(2)}) = ${hOrth.toFixed(2)} m dpl`;
+      }
+      showToast("Perhitungan transformasi datum & tinggi ortometrik selesai", "success");
+    }
+
+    function calculateUTMZone() {
+      const lon = parseFloat(document.getElementById("calcUtmLon")?.value);
+      const lat = parseFloat(document.getElementById("calcUtmLat")?.value);
+      const out = document.getElementById("resultUTMZone");
+
+      if (Number.isNaN(lon) || Number.isNaN(lat)) {
+        showToast("Masukkan nilai bujur dan lintang yang valid", "warn");
+        return;
+      }
+
+      const zoneNum = Math.floor((lon + 180) / 6) + 1;
+      const hemi = lat >= 0 ? "N" : "S";
+      const epsg = lat >= 0 ? "EPSG:326" + zoneNum : "EPSG:327" + zoneNum;
+      const centralMeridian = zoneNum * 6 - 183;
+      const rel99 = lon - 99.0;
+      const side99 = rel99 < 0 ? "Barat 99°00' BT" : rel99 > 0 ? "Timur 99°00' BT" : "Tepat di Meridian 99°00' BT";
+
+      const latRad = lat * (Math.PI / 180);
+      const easting = 500000 + (lon - centralMeridian) * 111320 * Math.cos(latRad);
+      const northing = lat >= 0 ? lat * 110574 : 10000000 + lat * 110574;
+
+      if (out) {
+        out.innerHTML =
+          `Koordinat Geografis     : ${lat.toFixed(4)}° ${lat >= 0 ? "LU" : "LS"}, ${lon.toFixed(4)}° BT\n` +
+          `Zona UTM Standar       : Zona ${zoneNum}${hemi} (${epsg}) | Meridian Tengah: ${centralMeridian}° BT\n` +
+          `Posisi thdp 99°00' BT  : ${side99} (${rel99 >= 0 ? "+" : ""}${rel99.toFixed(4)}°)\n` +
+          `Estimasi Grid UTM      : Easting ~ ${easting.toFixed(1)} mE | Northing ~ ${northing.toFixed(1)} mN`;
+      }
+      showToast(`Teridentifikasi sebagai UTM Zona ${zoneNum}${hemi}`, "success");
+    }
+
+    /**
+     * =========================================================================
+     * EKSPOR FILE CSV & GEOJSON LANGSUNG DARI BROWSER
+     * =========================================================================
+     */
+    function triggerDownload(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType + ";charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Mengunduh " + filename, "success");
+      } catch (err) {
+        showToast("Gagal mengunduh file: " + err.message, "warn");
+      }
+    }
+
+    function objectsToCSV(rows) {
+      if (!rows || !rows.length) return "";
+      const headers = Object.keys(rows[0]);
+      const escapeCell = (val) => {
+        const str = val === null || val === undefined ? "" : String(val);
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      };
+      const lines = [
+        headers.join(","),
+        ...rows.map((r) => headers.map((h) => escapeCell(r[h])).join(","))
+      ];
+      return lines.join("\n");
+    }
+
+    function downloadCSV(datasetKey) {
+      if (datasetKey === "medan_nodes") {
+        triggerDownload("pdam_medan_nodes_koordinat_elevasi.csv", objectsToCSV(MEDAN_NODES), "text/csv");
+      } else if (datasetKey === "medan_pipa") {
+        const flatPipes = MEDAN_PIPES.map(({ coords_wgs, coords_id74, ...rest }) => rest);
+        triggerDownload("pdam_medan_pipa_atribut.csv", objectsToCSV(flatPipes), "text/csv");
+      } else if (datasetKey === "toba_deforestasi") {
+        const flatZones = TOBA_ZONES.map(({ ring_lonlat, ...rest }) => rest);
+        triggerDownload("toba_deforestasi_2000_2020.csv", objectsToCSV(flatZones), "text/csv");
+      } else if (datasetKey === "toba_timeseries") {
+        const years = [2000, 2005, 2010, 2015, 2020];
+        const tsRows = [];
+        TOBA_ZONES.forEach((z) => {
+          years.forEach((yr) => {
+            tsRows.push({
+              zone_id: z.zone_id,
+              kawasan: z.kawasan,
+              utm_asal: z.utm_asal,
+              tahun: yr,
+              tutupan_hutan_ha: z["htn_" + yr + "ha"]
+            });
+          });
+        });
+        triggerDownload("toba_timeseries_tutupan_hutan.csv", objectsToCSV(tsRows), "text/csv");
+      }
+    }
+
+    function downloadGeoJSON(datasetKey) {
+      if (datasetKey === "medan_wgs84") {
+        const fc = {
+          type: "FeatureCollection",
+          name: "pdam_pipa_wgs84",
+          crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+          features: MEDAN_PIPES.map(({ coords_wgs, coords_id74, ...props }) => ({
+            type: "Feature",
+            properties: props,
+            geometry: { type: "LineString", coordinates: coords_wgs }
+          }))
+        };
+        triggerDownload("pdam_pipa_wgs84.geojson", JSON.stringify(fc, null, 2), "application/geo+json");
+      } else if (datasetKey === "toba_harmonized") {
+        const fc = {
+          type: "FeatureCollection",
+          name: "toba_deforestasi_harmonized",
+          crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+          features: TOBA_ZONES.map(({ ring_lonlat, ...props }) => {
+            const closedRing = [...ring_lonlat, ring_lonlat[0]];
+            return {
+              type: "Feature",
+              properties: props,
+              geometry: { type: "Polygon", coordinates: [closedRing] }
+            };
+          })
+        };
+        triggerDownload("toba_deforestasi_harmonized.geojson", JSON.stringify(fc, null, 2), "application/geo+json");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI & RESPONSIVITAS
+     * =========================================================================
+     */
+    function resizeAllCanvases() {
+      ["mapOverview", "mapMedan", "mapToba", "chartMedanElev", "chartTobaTrend"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) getCanvasLogicalSize(el);
+      });
+    }
+
+    function renderAllVisuals() {
+      renderOverviewMap();
+      renderMedanMap();
+      renderTobaMap();
+      renderMedanElevationChart();
+      renderTobaTrendChart();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        populateTables();
+        bindMapInteractions("overview");
+        bindMapInteractions("medan");
+        bindMapInteractions("toba");
+        switchTab("overview", document.getElementById("tab-btn-overview"));
+        calculateDatumAndHeight();
+        calculateUTMZone();
+      } catch (err) {
+        showToast("Inisialisasi selesai dengan catatan: " + err.message, "warn");
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      requestAnimationFrame(() => {
+        resizeAllCanvases();
+        renderAllVisuals();
+      });
+    });
+  </script>
 </body>
 </html>

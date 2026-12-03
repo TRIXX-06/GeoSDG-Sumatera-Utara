@@ -1,0 +1,9 @@
+zone_id,kawasan,kabupaten,utm_asal,posisi_99e,htn_2000ha,htn_2005ha,htn_2010ha,htn_2015ha,htn_2020ha,deforest_ha,deforest_pct,laju_ha_thn,pemicu,risiko
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),Barat 99°BT,14820.5,14310.2,13680.0,13120.4,12590.8,2229.7,15.04,111.48,Perluasan lahan pertanian hortikultura & akses jalan lingkar,Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),Barat 99°BT,16450.0,15890.5,15110.3,14420.1,13810.6,2639.4,16.04,131.97,Konversi hutan pinus ke kebun sayur & permukiman wisata,Sangat Tinggi
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),Barat 99°BT,19200.0,18640.0,17920.5,17350.0,16890.2,2309.8,12.03,115.49,Perkebunan kemenyan/kopi & pembukaan lahan baru,Sedang
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),Barat 99°BT,11340.0,10980.4,10540.2,10190.8,9820.5,1519.5,13.4,75.97,Kebakaran savana musiman & ekspansi permukiman,Tinggi
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),Timur 99°BT,17680.0,17120.3,16490.8,15980.2,15510.0,2170.0,12.27,108.5,Koridor pariwisata KSPN Danau Toba & perkebunan rakyat,Sedang
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),Timur 99°BT,21540.0,20410.5,19120.0,18240.6,17480.3,4059.7,18.85,202.98,"Hutan tanaman industri (HTI), perkebunan & permukiman",Sangat Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),Timur 99°BT,13920.0,13410.2,12850.7,12310.4,11790.1,2129.9,15.3,106.5,Urbanisasi Balige & ekspansi lahan pertanian,Tinggi
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),Timur 99°BT,15480.0,14920.0,14310.5,13780.2,13260.8,2219.2,14.34,110.96,Perkebunan kopi/pinus & pengembangan infrastruktur bandara,Sedang

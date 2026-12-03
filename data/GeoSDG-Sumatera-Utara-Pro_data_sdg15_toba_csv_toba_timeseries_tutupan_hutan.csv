@@ -1,0 +1,41 @@
+zone_id,kawasan,kabupaten,utm_asal,tahun,luas_hutan_ha,risiko
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),2000,14820.5,Tinggi
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),2005,14310.2,Tinggi
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),2010,13680.0,Tinggi
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),2015,13120.4,Tinggi
+TB-47N-01,Hutan Lindung Tele - Samosir Barat,Samosir,UTM 47N (EPSG:32647),2020,12590.8,Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),2000,16450.0,Sangat Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),2005,15890.5,Sangat Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),2010,15110.3,Sangat Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),2015,14420.1,Sangat Tinggi
+TB-47N-02,DTA Silalahi - Merek (Utara Toba),Dairi & Karo,UTM 47N (EPSG:32647),2020,13810.6,Sangat Tinggi
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),2000,19200.0,Sedang
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),2005,18640.0,Sedang
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),2010,17920.5,Sedang
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),2015,17350.0,Sedang
+TB-47N-03,Hutan Produksi Terbatas Baktiraja - Pollung,Humbang Hasundutan,UTM 47N (EPSG:32647),2020,16890.2,Sedang
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),2000,11340.0,Tinggi
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),2005,10980.4,Tinggi
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),2010,10540.2,Tinggi
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),2015,10190.8,Tinggi
+TB-47N-04,Pulau Samosir Tengah (Pangururan - Ronggur Nihuta),Samosir,UTM 47N (EPSG:32647),2020,9820.5,Tinggi
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),2000,17680.0,Sedang
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),2005,17120.3,Sedang
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),2010,16490.8,Sedang
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),2015,15980.2,Sedang
+TB-48N-01,Hutan Lindung Aek Nauli - Parapat,Simalungun,UTM 48N (EPSG:32648),2020,15510.0,Sedang
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),2000,21540.0,Sangat Tinggi
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),2005,20410.5,Sangat Tinggi
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),2010,19120.0,Sangat Tinggi
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),2015,18240.6,Sangat Tinggi
+TB-48N-02,DTA Asahan Hulu - Porsea & Lumban Julu,Toba,UTM 48N (EPSG:32648),2020,17480.3,Sangat Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),2000,13920.0,Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),2005,13410.2,Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),2010,12850.7,Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),2015,12310.4,Tinggi
+TB-48N-03,Sub-DAS Balige - Laguboti,Toba,UTM 48N (EPSG:32648),2020,11790.1,Tinggi
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),2000,15480.0,Sedang
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),2005,14920.0,Sedang
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),2010,14310.5,Sedang
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),2015,13780.2,Sedang
+TB-48N-04,Hulu Siborongborong - Muara,Tapanuli Utara,UTM 48N (EPSG:32648),2020,13260.8,Sedang
